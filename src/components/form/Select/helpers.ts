@@ -1,3 +1,14 @@
+import { isValidElement, type ReactNode } from 'react'
+
+/** Extracts plain text from a ReactNode without Array.prototype.toString comma artifacts. */
+export function getOptionText(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (typeof node === 'boolean' || node == null) return ''
+  if (Array.isArray(node)) return node.map(getOptionText).join('')
+  if (isValidElement<{ children?: ReactNode }>(node)) return getOptionText(node.props.children)
+  return ''
+}
+
 export type SelectDropdownPosition = {
   top: number | string
   bottom: number | string

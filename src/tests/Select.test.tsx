@@ -66,4 +66,24 @@ describe('Select', () => {
     await user.click(screen.getByRole('combobox'))
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
+
+  it('displays composite JSX option text without comma artifacts', async () => {
+    const user = userEvent.setup()
+    const code = '01'
+    const name = 'Nicolas'
+    render(
+      <Select label="Usuario" placeholder="Seleccioná..." searchable>
+        <option value="01">{code}-{name}</option>
+        <option value="02"><span>02</span>-<span>Ana</span></option>
+      </Select>
+    )
+
+    await user.click(screen.getByRole('combobox'))
+    await user.type(screen.getByLabelText('Buscar'), '01-Nicolas')
+    const option = screen.getByRole('option', { name: '01-Nicolas' })
+    await user.click(option)
+
+    expect(screen.getByRole('combobox')).toHaveTextContent('01-Nicolas')
+    expect(screen.getByRole('combobox')).not.toHaveTextContent('01,-,Nicolas')
+  })
 })

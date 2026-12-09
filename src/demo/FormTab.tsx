@@ -42,7 +42,7 @@ export function FormTab({ register, handleSubmit, reset, errors }: FormTabProps)
           error={errors.pais?.message as string | undefined}
           {...register('pais', { required: 'Seleccioná un país' })}
         >
-          {paises.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          {paises.map((p) => <option key={p.value} value={p.value}>{p.value}-{p.label}</option>)}
         </Select>
 
         <Select

@@ -11,7 +11,7 @@ import {
   type ChangeEvent,
 } from 'react'
 import { assignRef } from '../../../lib/assignRef'
-import { calcDropdownPosition } from './helpers'
+import { calcDropdownPosition, getOptionText } from './helpers'
 import type { OptionValue, SelectProps } from './types'
 
 const SHOWN = 3
@@ -78,7 +78,7 @@ export function useSelect(props: SelectProps) {
 
   const filteredOptions = searchQuery
     ? options.filter(opt =>
-      String(opt.label).toLowerCase().includes(searchQuery.toLowerCase()),
+      getOptionText(opt.label).toLowerCase().includes(searchQuery.toLowerCase()),
     )
     : options
 
@@ -88,7 +88,7 @@ export function useSelect(props: SelectProps) {
   const itemCount = filteredOptions.length + (showSelectAll ? 1 : 0)
 
   const selectedLabels = options.reduce<string[]>((acc, opt) => {
-    if (currentValues.some(cv => String(cv) === String(opt.value))) acc.push(String(opt.label))
+    if (currentValues.some(cv => String(cv) === String(opt.value))) acc.push(getOptionText(opt.label))
     return acc
   }, [])
 

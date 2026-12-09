@@ -7,6 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.8.10] - 2026-12-09
+
+### Corregido
+- `Select`: extracción de texto plano desde `ReactNode` (`getOptionText`) para opciones con contenido JSX compuesto (ej. `{code}-{name}`), evitando comas de `Array.prototype.toString()` tanto en el texto seleccionado/tooltip como en el filtrado por búsqueda.
+
+### Seguridad
+- Actualización de `cross-spawn` (`7.0.6` -> `7.1.2`, GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) y `minimatch` (override `^11.0.10`, GHSA-3924-r96c-gp9w) en dependencias de desarrollo.
+
 ## [1.8.9] - 2026-11-11
 
 ### Añadido
