@@ -1,0 +1,245 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { DocumentCollector } from '../components/features/DocumentCollector'
+
+describe('DocumentCollector', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('renders trigger button with danger colorScheme by default and supports custom buttonProps', () => {
+    const { rerender } = render(<DocumentCollector />)
+    const defaultBtn = screen.getByRole('button', { name: 'Digitalizar Documentos' })
+    expect(defaultBtn.className).toContain('bg-danger')
+
+    rerender(
+      <DocumentCollector
+        triggerLabel="Mis Documentos"
+        buttonProps={{ colorScheme: 'primary', variant: 'soft', size: 'sm' }}
+      />,
+    )
+    const customBtn = screen.getByRole('button', { name: 'Mis Documentos' })
+    expect(customBtn.className).toContain('text-primary')
+  })
+
+  it('opens modal and auto-queries documents when initial filter props are provided', async () => {
+    const user = userEvent.setup()
+    render(<DocumentCollector useMock medicalRecordId="37579141" admissionId="0" />)
+
+    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByLabelText('HC Ref')).toHaveValue('37579141')
+    expect(screen.getByLabelText('No. Ingreso')).toHaveValue('0')
+
+    await waitFor(() => {
+      expect(screen.getByText('Póliza SOAT vigente y reporte de accidente')).toBeInTheDocument()
+    })
+    expect(screen.getByText('3 documentos')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Acciones' })).toBeInTheDocument()
+    expect(screen.queryByText(/420 KB/i)).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Nuevo' }).className).toContain('bg-danger')
+    expect(screen.getByRole('button', { name: 'Consultar' }).className).toContain('bg-danger')
+    expect(screen.getByRole('button', { name: 'Adicionar' }).className).toContain('bg-danger')
+  })
+
+  it('does not auto-query when opened without initial filter values', async () => {
+    const user = userEvent.setup()
+    render(<DocumentCollector useMock />)
+
+    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
+
+    expect(await screen.findByText('No se encontraron documentos configurados')).toBeInTheDocument()
+    expect(screen.getByText('0 documentos')).toBeInTheDocument()
+  })
+
+  it('switches scope between Históricos and Actuales and re-queries', async () => {
+    const user = userEvent.setup()
+    render(<DocumentCollector defaultOpen useMock medicalRecordId="37579141" />)
+
+    await waitFor(() => {
+      expect(screen.getByText('Autorización procedimiento ambulatorio')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('radio', { name: 'Actuales' }))
+
+    await waitFor(() => {
+      expect(screen.queryByText('Autorización procedimiento ambulatorio')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('2 documentos')).toBeInTheDocument()
+  })
+
+  it('validates form fields, rejects disallowed extensions, and adds a valid document', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    const onDocumentAdded = vi.fn()
+    render(<DocumentCollector defaultOpen useMock medicalRecordId="37579141" onDocumentAdded={onDocumentAdded} />)
+
+    await waitFor(() => {
+      expect(screen.getByText('3 documentos')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Adicionar' }))
+    expect(screen.getByText('Seleccione un tipo de documento')).toBeInTheDocument()
+    expect(screen.getByText('Ingrese una descripción')).toBeInTheDocument()
+    expect(screen.getByText('Debe adjuntar un archivo')).toBeInTheDocument()
+
+    // Seleccionar tipo documento y procedimiento (cargados internamente)
+    const docTypeTrigger = screen.getByRole('combobox', { name: /Tipo Documento/i })
+    await user.click(docTypeTrigger)
+    await user.click(await screen.findByRole('option', { name: /01 - Soportes SOAT ECAT/i }))
+
+    const procTrigger = screen.getByRole('combobox', { name: /Procedimientos/i })
+    await user.click(procTrigger)
+    await user.click(await screen.findByRole('option', { name: /890201 - Consulta de primera vez medicina general/i }))
+
+    // Ingresar descripción
+    await user.type(screen.getByLabelText(/Descripción/i), 'Soporte SOAT nuevo')
+
+    // Intentar formato inválido (no imagen ni PDF)
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement
+    expect(fileInput).toHaveAttribute('accept', 'image/*,.pdf')
+    const invalidFile = new File(['bad'], 'virus.exe', { type: 'application/octet-stream' })
+    await user.upload(fileInput, invalidFile)
+    expect(screen.getByText(/Formato no permitido/i)).toBeInTheDocument()
+
+    // Subir imagen válida (.png) y luego PDF válido (.pdf)
+    const validImage = new File(['img-content'], 'soporte.png', { type: 'image/png' })
+    await user.upload(fileInput, validImage)
+    expect(screen.queryByText(/Formato no permitido/i)).not.toBeInTheDocument()
+
+    const validFile = new File(['pdf-content'], 'nuevo-soporte.pdf', { type: 'application/pdf' })
+    await user.upload(fileInput, validFile)
+
+    await user.click(screen.getByRole('button', { name: 'Adicionar' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Soporte SOAT nuevo')).toBeInTheDocument()
+    })
+    expect(screen.getByText('4 documentos')).toBeInTheDocument()
+    expect(onDocumentAdded).toHaveBeenCalledTimes(1)
+  })
+
+  it('deletes a document and clears filters, selections, form and table with Nuevo button', async () => {
+    const user = userEvent.setup()
+    render(<DocumentCollector defaultOpen useMock medicalRecordId="37579141" admissionId="0" />)
+
+    await waitFor(() => {
+      expect(screen.getByText('Cédula de ciudadanía ampliada al 150%')).toBeInTheDocument()
+    })
+
+    const deleteBtn = screen.getByRole('button', { name: 'Eliminar Cédula de ciudadanía ampliada al 150%' })
+    await user.click(deleteBtn)
+
+    await waitFor(() => {
+      expect(screen.queryByText('Cédula de ciudadanía ampliada al 150%')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('2 documentos')).toBeInTheDocument()
+
+    // Seleccionar tipo documento y llenar descripción
+    await user.click(screen.getByRole('combobox', { name: /Tipo Documento/i }))
+    await user.click(await screen.findByRole('option', { name: /01 - Soportes SOAT ECAT/i }))
+
+    const descInput = screen.getByLabelText(/Descripción/i)
+    await user.type(descInput, 'Texto temporal')
+    expect(descInput).toHaveValue('Texto temporal')
+
+    const nuevoBtn = screen.getByRole('button', { name: 'Nuevo' })
+    expect(nuevoBtn.querySelector('svg')).toBeNull()
+    await user.click(nuevoBtn)
+
+    expect(descInput).toHaveValue('')
+    expect(screen.getByLabelText('HC Ref')).toHaveValue('')
+    expect(screen.getByLabelText('No. Ingreso')).toHaveValue('')
+    expect(screen.getByLabelText('N° Registro')).toHaveValue('')
+    expect(screen.getByRole('combobox', { name: /Tipo Documento/i })).toHaveTextContent('Seleccione...')
+    expect(screen.getByText('0 documentos')).toBeInTheDocument()
+    expect(screen.getByText('No se encontraron documentos configurados')).toBeInTheDocument()
+  })
+
+  it('calls real POST and GET APIs when useMock is false and surfaces ApiError', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url.includes('tiposdocumentoscita')) {
+        expect(init?.method).toBe('POST')
+        return new Response(
+          JSON.stringify([{ rtdId: 10, rtdCodigo: '10', rtdDescripcion: 'Epicrisis' }]),
+          { status: 200 },
+        )
+      }
+
+      if (url.includes('/digitalization/procedures')) {
+        expect(init?.method).toBe('GET')
+        expect(url).toBe('https://localhost:7079/api/v1/digitalization/procedures?InvoiceId=11636477')
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              totalCount: 1,
+              procedures: [
+                {
+                  id: 1,
+                  code: '890201',
+                  name: 'Consulta',
+                  description: 'Consulta médica',
+                  studyNumber: 1001,
+                  serviceId: 10,
+                  itemType: 1,
+                },
+              ],
+            },
+          }),
+          { status: 200 },
+        )
+      }
+
+      expect(init?.method).toBe('GET')
+      return new Response(
+        JSON.stringify({
+          success: false,
+          data: { totalCount: 0, documents: [] },
+          error: { code: 'CLIN-001', description: 'Servicio de documentos no disponible', type: 1 },
+        }),
+        { status: 200 },
+      )
+    })
+
+    render(
+      <DocumentCollector
+        defaultOpen
+        useMock={false}
+        medicalRecordId="37579141"
+        invoiceId={11636477}
+      />,
+    )
+
+    await waitFor(() => {
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).getByText('Servicio de documentos no disponible')).toBeInTheDocument()
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
+  })
+
+  it('clears previous mock data and does not show mocks when switching to real mode and API fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Failed to fetch'))
+
+    const { rerender } = render(
+      <DocumentCollector defaultOpen useMock={true} medicalRecordId="37579141" />,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('Póliza SOAT vigente y reporte de accidente')).toBeInTheDocument()
+    })
+
+    rerender(<DocumentCollector defaultOpen useMock={false} medicalRecordId="37579141" />)
+
+    await waitFor(() => {
+      expect(screen.getByText('Failed to fetch')).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
+    expect(screen.getByText('No se encontraron documentos configurados')).toBeInTheDocument()
+    expect(screen.getByText('0 documentos')).toBeInTheDocument()
+  })
+})

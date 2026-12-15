@@ -7,6 +7,12 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+### Añadido
+- `DocumentCollector`: nuevo componente de lógica extendida en `src/components/features/DocumentCollector/` para consultar, adjuntar, descargar y eliminar documentos clínicos con soporte de autoconsulta, procedimientos, formatos `image/*` y `.pdf`, y modo `useMock`.
+- Capa HTTP interna (`src/api/`) con `fetcher` y `unwrapApiResponse`, y hook `useRequest` (`src/hooks/`).
+- `RadioGroup`: soporte para `value` controlado y `defaultValue`.
+- `Icons`: agregados `DownloadIcon`, `TrashIcon` y `PlusIcon`.
+
 ## [1.8.10] - 2026-12-09
 
 ### Corregido

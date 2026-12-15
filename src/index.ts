@@ -34,4 +34,8 @@ export { Loading } from './components/ui/Loading'
 export type { LoadingProps, LoadingVariant, LoadingSize } from './components/ui/Loading'
 export { Toaster, toast } from './components/ui/Toast'
 export type { ToasterProps, ToastAction, ToastOptions, ToastEntry } from './components/ui/Toast'
+
+export { DocumentCollector } from './components/features/DocumentCollector'
+export type { DocumentCollectorProps } from './components/features/DocumentCollector'
+
 export type { ColorScheme } from './types'

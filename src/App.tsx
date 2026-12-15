@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { DevTool } from '@hookform/devtools'
 import { Button } from './components/ui/Button'
+import { Toaster } from './components/ui/Toast'
+import { DocumentCollector } from './components/features/DocumentCollector'
 import { paises, users, type User } from './demo/mockData'
 import { FormTab, type FormValues } from './demo/FormTab'
 import { UITab } from './demo/UITab'
@@ -18,7 +20,7 @@ function App() {
   })
 
   const [dark, setDark] = useState(false)
-  const [tab, setTab] = useState<'form' | 'ui' | 'tables'>('form')
+  const [tab, setTab] = useState<'form' | 'ui' | 'tables' | 'features'>('form')
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
@@ -42,14 +44,14 @@ function App() {
       </div>
 
       <div className="flex gap-1 rounded-lg bg-muted p-1">
-        {(['form', 'ui', 'tables'] as const).map((t) => (
+        {(['form', 'ui', 'tables', 'features'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${tab === t ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
               }`}
           >
-            {t === 'form' ? 'Formulario' : t === 'ui' ? 'UI Components' : 'Tablas'}
+            {t === 'form' ? 'Formulario' : t === 'ui' ? 'UI Components' : t === 'tables' ? 'Tablas' : 'Features'}
           </button>
         ))}
       </div>
@@ -80,6 +82,24 @@ function App() {
         />
       )}
 
+      {tab === 'features' && (
+        <section className="space-y-6">
+          <h2 className="text-lg font-semibold text-foreground">Componentes de Lógica Extendida</h2>
+          <div className="flex flex-wrap items-center gap-4">
+            <DocumentCollector
+              medicalRecordId="37579141"
+              admissionId="0"
+              buttonProps={{ size: "sm" }}
+            />
+            <DocumentCollector
+              triggerLabel="Adjuntar sin filtros iniciales"
+              buttonProps={{ variant: 'soft', colorScheme: 'primary', size: 'sm' }}
+            />
+          </div>
+        </section>
+      )}
+
+      <Toaster />
       <DevTool control={control} />
     </div >
   )

@@ -1,0 +1,70 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { DocumentCollector } from '../components/features/DocumentCollector'
+import { Toaster } from '../components/ui/Toast'
+
+const meta: Meta<typeof DocumentCollector> = {
+  title: 'Features/DocumentCollector',
+  component: DocumentCollector,
+  tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster />
+      </>
+    ),
+  ],
+  argTypes: {
+    scope: { control: 'select', options: ['historical', 'current'] },
+    useMock: { control: 'boolean' },
+    triggerLabel: { control: 'text' },
+    title: { control: 'text' },
+  },
+}
+
+export default meta
+type Story = StoryObj<typeof DocumentCollector>
+
+export const Default: Story = {
+  args: {
+    useMock: true,
+  },
+}
+
+export const WithInitialFilters: Story = {
+  args: {
+    defaultOpen: true,
+    useMock: true,
+    medicalRecordId: '37579141',
+    admissionId: '0',
+  },
+}
+
+export const EmptyState: Story = {
+  args: {
+    defaultOpen: true,
+    useMock: true,
+  },
+}
+
+export const CustomTriggerButton: Story = {
+  args: {
+    useMock: true,
+    medicalRecordId: '37579141',
+    triggerLabel: 'Abrir Recolector',
+    buttonProps: {
+      colorScheme: 'primary',
+      variant: 'soft',
+      size: 'sm',
+    },
+  },
+}
+
+export const WithSpecificAdmission: Story = {
+  args: {
+    defaultOpen: true,
+    useMock: true,
+    medicalRecordId: '37579141',
+    admissionId: '458912',
+  },
+}

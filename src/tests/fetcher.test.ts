@@ -1,0 +1,107 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { ApiRequestError, fetcher, unwrapApiResponse, type ApiResponse } from '../api'
+
+describe('fetcher', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('builds query params omitting empty, null and undefined values', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([{ ok: true }]), { status: 200 }),
+    )
+
+    const data = await fetcher<{ ok: boolean }[]>('https://api.example.com/docs', {
+      params: {
+        medicalRecordId: '37579141',
+        admissionId: 0,
+        empty: '',
+        none: null,
+        missing: undefined,
+      },
+    })
+
+    expect(data).toEqual([{ ok: true }])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [calledUrl, calledInit] = fetchMock.mock.calls[0]
+    expect(calledUrl).toBe('https://api.example.com/docs?medicalRecordId=37579141&admissionId=0')
+    expect(calledInit?.method).toBe('GET')
+  })
+
+  it('sends POST JSON body and Content-Type header', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ id: 1 }), { status: 200 }),
+    )
+
+    const result = await fetcher<{ id: number }, { name: string }>('https://api.example.com/items', {
+      method: 'POST',
+      body: { name: 'SOAT' },
+    })
+
+    expect(result).toEqual({ id: 1 })
+    const [, init] = fetchMock.mock.calls[0]
+    const headers = init?.headers as Headers
+    expect(headers.get('Content-Type')).toBe('application/json')
+    expect(init?.body).toBe(JSON.stringify({ name: 'SOAT' }))
+  })
+
+  it('preserves FormData body without forcing Content-Type', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ uploaded: true }), { status: 200 }),
+    )
+
+    const formData = new FormData()
+    formData.append('description', 'Orden médica')
+
+    await fetcher('https://api.example.com/upload', {
+      method: 'POST',
+      body: formData,
+    })
+
+    const [, init] = fetchMock.mock.calls[0]
+    const headers = init?.headers as Headers
+    expect(headers.has('Content-Type')).toBe(false)
+    expect(init?.body).toBe(formData)
+  })
+
+  it('throws ApiRequestError with ApiError details on non-OK HTTP responses', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: false,
+          data: null,
+          error: { code: 'DOC-404', description: 'Historia clínica no encontrada', type: 1 },
+        }),
+        { status: 404 },
+      ),
+    )
+
+    await expect(fetcher('https://api.example.com/docs')).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Historia clínica no encontrada',
+      status: 404,
+      code: 'DOC-404',
+    })
+  })
+})
+
+describe('unwrapApiResponse', () => {
+  it('returns data when success is true', () => {
+    const response: ApiResponse<{ totalCount: number }> = {
+      success: true,
+      data: { totalCount: 3 },
+      error: null,
+    }
+    expect(unwrapApiResponse(response)).toEqual({ totalCount: 3 })
+  })
+
+  it('throws ApiRequestError when success is false', () => {
+    const response: ApiResponse<null> = {
+      success: false,
+      data: null,
+      error: { code: 'ERR_01', description: 'Permisos insuficientes', type: 2 },
+    }
+    expect(() => unwrapApiResponse(response)).toThrow(ApiRequestError)
+    expect(() => unwrapApiResponse(response)).toThrow('Permisos insuficientes')
+  })
+})
