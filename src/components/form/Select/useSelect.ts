@@ -3,24 +3,38 @@ import {
   useRef,
   useEffect,
   useCallback,
+  useMemo,
   useId,
   Children,
   isValidElement,
-  type ReactElement,
   type ReactNode,
   type ChangeEvent,
 } from 'react'
 import { assignRef } from '../../../lib/assignRef'
-import { calcDropdownPosition, getOptionText } from './helpers'
-import type { OptionValue, SelectProps } from './types'
+import { calcDropdownPosition, getOptionText, type SelectDropdownPosition } from './helpers'
+import type { NormalizedOption, OptionValue, SelectProps } from './types'
 
 const SHOWN = 3
+const MAX_TITLE_LABELS = 50
 
 export type UseSelectReturn = ReturnType<typeof useSelect>
+
+function isSameDropdownPos(a: SelectDropdownPosition | null, b: SelectDropdownPosition | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.top === b.top
+    && a.bottom === b.bottom
+    && a.left === b.left
+    && a.width === b.width
+    && a.maxHeight === b.maxHeight
+  )
+}
 
 export function useSelect(props: SelectProps) {
   const {
     children,
+    options: optionsProp,
     multiple = false,
     selectAll,
     searchable,
@@ -33,10 +47,11 @@ export function useSelect(props: SelectProps) {
     ref,
   } = props
 
-  const [{ isOpen, highlightedIndex, searchQuery }, setDropdown] = useState({
+  const [{ isOpen, highlightedIndex, searchQuery, scrollVersion }, setDropdown] = useState({
     isOpen: false,
     highlightedIndex: -1,
     searchQuery: '',
+    scrollVersion: 0,
   })
   const [internalValues, setInternalValues] = useState<OptionValue[]>(() => {
     const init = value !== undefined && value !== null ? value : defaultValue
@@ -49,50 +64,92 @@ export function useSelect(props: SelectProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const listboxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const mouseHighlightRef = useRef(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const isEmittingRef = useRef(false)
   const [portalTarget, setPortalTarget] = useState<Element>(document.body)
-  const [dropdownPos, setDropdownPos] = useState<{ top: number | string; bottom: number | string; left: number; width: number; maxHeight: number } | null>(null)
+  const [dropdownPos, setDropdownPos] = useState<SelectDropdownPosition | null>(null)
 
   const setInputRef = useCallback((el: HTMLInputElement | null) => {
     inputRef.current = el
     assignRef(ref, el as unknown as HTMLSelectElement | null)
   }, [ref])
 
-  const normalizedValue: OptionValue[] | undefined = value !== undefined && value !== null
-    ? multiple
-      ? (Array.isArray(value) ? value : [value]) as OptionValue[]
-      : [value] as OptionValue[]
-    : undefined
+  const currentValues = useMemo<OptionValue[]>(() => {
+    if (value !== undefined && value !== null) {
+      return multiple
+        ? (Array.isArray(value) ? value : [value]) as OptionValue[]
+        : [value] as OptionValue[]
+    }
+    return internalValues
+  }, [value, multiple, internalValues])
 
-  const currentValues = normalizedValue ?? internalValues
+  const currentValuesSet = useMemo(
+    () => new Set(currentValues.map(String)),
+    [currentValues],
+  )
 
-  const options = Children.toArray(children)
-    .filter((child): child is ReactElement<{ value: string | number; children: ReactNode }> =>
-      isValidElement(child) && child.type === 'option'
-    )
-    .map((child) => ({
-      value: child.props.value as OptionValue,
-      label: child.props.children,
-    }))
+  const options = useMemo<NormalizedOption[]>(() => {
+    if (optionsProp) {
+      return optionsProp.map((opt) => {
+        const text = opt.searchText ?? getOptionText(opt.label)
+        return {
+          value: opt.value,
+          key: String(opt.value),
+          label: opt.label,
+          text,
+          searchText: text.toLowerCase(),
+        }
+      })
+    }
 
-  const filteredOptions = searchQuery
-    ? options.filter(opt =>
-      getOptionText(opt.label).toLowerCase().includes(searchQuery.toLowerCase()),
-    )
-    : options
+    const parsed: NormalizedOption[] = []
+    Children.forEach(children, (child) => {
+      if (isValidElement<{ value: string | number; children: ReactNode }>(child) && child.type === 'option') {
+        const text = getOptionText(child.props.children)
+        parsed.push({
+          value: child.props.value as OptionValue,
+          key: String(child.props.value),
+          label: child.props.children,
+          text,
+          searchText: text.toLowerCase(),
+        })
+      }
+    })
+    return parsed
+  }, [optionsProp, children])
 
-  const filteredAllValues = filteredOptions.map(o => o.value)
-  const filteredAllSelected = filteredAllValues.length > 0 && filteredAllValues.every(v => currentValues.some(cv => String(cv) === String(v)))
+  const filteredOptions = useMemo(() => {
+    if (!searchQuery) return options
+    const queryLower = searchQuery.toLowerCase()
+    return options.filter((opt) => opt.searchText.includes(queryLower))
+  }, [options, searchQuery])
+
+  const filteredAllSelected = useMemo(
+    () => filteredOptions.length > 0 && filteredOptions.every((o) => currentValuesSet.has(o.key)),
+    [filteredOptions, currentValuesSet],
+  )
+
   const showSelectAll = !!(selectAll && multiple)
   const itemCount = filteredOptions.length + (showSelectAll ? 1 : 0)
 
-  const selectedLabels = options.reduce<string[]>((acc, opt) => {
-    if (currentValues.some(cv => String(cv) === String(opt.value))) acc.push(getOptionText(opt.label))
-    return acc
-  }, [])
+  const selectedLabels = useMemo(() => {
+    if (currentValuesSet.size === 0) return []
+    const labels: string[] = []
+    for (const opt of options) {
+      if (currentValuesSet.has(opt.key)) labels.push(opt.text)
+    }
+    return labels
+  }, [options, currentValuesSet])
 
-  const displayValue = selectedLabels.slice(0, SHOWN).join(', ')
+  const displayValue = useMemo(
+    () => selectedLabels.slice(0, SHOWN).join(', '),
+    [selectedLabels],
+  )
+
+  const triggerTitle = useMemo(() => {
+    if (selectedLabels.length <= MAX_TITLE_LABELS) return selectedLabels.join(', ')
+    return `${selectedLabels.slice(0, MAX_TITLE_LABELS).join(', ')} (+${selectedLabels.length - MAX_TITLE_LABELS} más)`
+  }, [selectedLabels])
 
   function emitChange(nextValues: OptionValue[]) {
     isEmittingRef.current = true
@@ -106,10 +163,11 @@ export function useSelect(props: SelectProps) {
   }
 
   function handleOptionClick(optValue: OptionValue) {
-    const isSelected = currentValues.some(v => String(v) === String(optValue))
+    const optKey = String(optValue)
+    const isSelected = currentValuesSet.has(optKey)
     const nextValues: OptionValue[] = multiple
       ? isSelected
-        ? currentValues.filter((v) => String(v) !== String(optValue))
+        ? currentValues.filter((v) => String(v) !== optKey)
         : [...currentValues, optValue]
       : [optValue]
 
@@ -117,14 +175,25 @@ export function useSelect(props: SelectProps) {
     emitChange(nextValues)
 
     if (!multiple) {
-      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
     }
   }
 
   function handleSelectAll() {
-    const nextValues = filteredAllSelected
-      ? currentValues.filter((v) => !filteredAllValues.some(fv => String(fv) === String(v)))
-      : [...new Set([...currentValues, ...filteredAllValues])]
+    let nextValues: OptionValue[]
+    if (filteredAllSelected) {
+      const filteredKeySet = new Set(filteredOptions.map((o) => o.key))
+      nextValues = currentValues.filter((v) => !filteredKeySet.has(String(v)))
+    } else {
+      const seen = new Set(currentValuesSet)
+      nextValues = [...currentValues]
+      for (const opt of filteredOptions) {
+        if (!seen.has(opt.key)) {
+          seen.add(opt.key)
+          nextValues.push(opt.value)
+        }
+      }
+    }
 
     setInternalValues(nextValues)
     emitChange(nextValues)
@@ -135,7 +204,8 @@ export function useSelect(props: SelectProps) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault()
         setPortalTarget(containerRef.current?.closest('dialog, [role="dialog"], [aria-modal="true"]') ?? document.body)
-        setDropdown({ isOpen: true, highlightedIndex: 0, searchQuery })
+        setDropdownPos(calcDropdownPosition(containerRef.current))
+        setDropdown({ isOpen: true, highlightedIndex: 0, searchQuery, scrollVersion: 1 })
       }
       return
     }
@@ -143,11 +213,19 @@ export function useSelect(props: SelectProps) {
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setDropdown((prev) => ({ ...prev, highlightedIndex: prev.highlightedIndex < itemCount - 1 ? prev.highlightedIndex + 1 : prev.highlightedIndex }))
+        setDropdown((prev) => ({
+          ...prev,
+          highlightedIndex: prev.highlightedIndex < itemCount - 1 ? prev.highlightedIndex + 1 : prev.highlightedIndex,
+          scrollVersion: prev.scrollVersion + 1,
+        }))
         break
       case 'ArrowUp':
         e.preventDefault()
-        setDropdown((prev) => ({ ...prev, highlightedIndex: prev.highlightedIndex > 0 ? prev.highlightedIndex - 1 : 0 }))
+        setDropdown((prev) => ({
+          ...prev,
+          highlightedIndex: prev.highlightedIndex > 0 ? prev.highlightedIndex - 1 : 0,
+          scrollVersion: prev.scrollVersion + 1,
+        }))
         break
       case 'Enter':
       case ' ':
@@ -163,7 +241,7 @@ export function useSelect(props: SelectProps) {
         break
       case 'Escape':
         e.preventDefault()
-        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
         break
     }
   }
@@ -171,10 +249,18 @@ export function useSelect(props: SelectProps) {
   function handleSearchKeyDown(e: React.KeyboardEvent) {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setDropdown((prev) => ({ ...prev, highlightedIndex: prev.highlightedIndex < itemCount - 1 ? prev.highlightedIndex + 1 : 0 }))
+      setDropdown((prev) => ({
+        ...prev,
+        highlightedIndex: prev.highlightedIndex < itemCount - 1 ? prev.highlightedIndex + 1 : 0,
+        scrollVersion: prev.scrollVersion + 1,
+      }))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setDropdown((prev) => ({ ...prev, highlightedIndex: prev.highlightedIndex > 0 ? prev.highlightedIndex - 1 : itemCount - 1 }))
+      setDropdown((prev) => ({
+        ...prev,
+        highlightedIndex: prev.highlightedIndex > 0 ? prev.highlightedIndex - 1 : itemCount - 1,
+        scrollVersion: prev.scrollVersion + 1,
+      }))
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (highlightedIndex >= 0 && highlightedIndex < itemCount) {
@@ -187,7 +273,7 @@ export function useSelect(props: SelectProps) {
       }
     } else if (e.key === 'Escape') {
       e.preventDefault()
-      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
     }
   }
 
@@ -195,15 +281,14 @@ export function useSelect(props: SelectProps) {
     setDropdown((prev) => ({ ...prev, searchQuery: e.target.value, highlightedIndex: -1 }))
   }
 
-  function handleHighlight(index: number) {
-    mouseHighlightRef.current = true
-    setDropdown((prev) => ({ ...prev, highlightedIndex: index }))
-  }
+  const handleHighlight = useCallback((index: number) => {
+    setDropdown((prev) => (prev.highlightedIndex === index ? prev : { ...prev, highlightedIndex: index }))
+  }, [])
 
   function onTriggerClick() {
     if (!disabled) {
       if (isOpen) {
-        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
       } else {
         setPortalTarget(containerRef.current?.closest('dialog, [role="dialog"], [aria-modal="true"]') ?? document.body)
         setDropdownPos(calcDropdownPosition(containerRef.current))
@@ -213,12 +298,18 @@ export function useSelect(props: SelectProps) {
   }
 
   useEffect(() => {
+    if (isOpen && searchable) {
+      searchInputRef.current?.focus({ preventScroll: true })
+    }
+  }, [isOpen, searchable])
+
+  useEffect(() => {
     if (!isOpen) return
     const handleClick = (e: MouseEvent) => {
       const target = e.target as Node
       const inside = containerRef.current?.contains(target) || listboxRef.current?.contains(target)
       if (!inside) {
-        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+        setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
       }
     }
     document.addEventListener('mousedown', handleClick)
@@ -228,8 +319,14 @@ export function useSelect(props: SelectProps) {
   useEffect(() => {
     if (!isOpen) return
 
-    const handleReposition = () => {
-      setDropdownPos(calcDropdownPosition(containerRef.current))
+    const handleReposition = (e?: Event) => {
+      if (e?.type === 'scroll' && e.target instanceof Node && listboxRef.current?.contains(e.target)) {
+        return
+      }
+      setDropdownPos((prev) => {
+        const next = calcDropdownPosition(containerRef.current)
+        return isSameDropdownPos(prev, next) ? prev : next
+      })
     }
 
     window.addEventListener('scroll', handleReposition, { capture: true })
@@ -246,30 +343,12 @@ export function useSelect(props: SelectProps) {
     if (!isOpen || !dialog) return
 
     const handleClose = () => {
-      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '' })
+      setDropdown({ isOpen: false, highlightedIndex: -1, searchQuery: '', scrollVersion: 0 })
     }
 
     dialog.addEventListener('close', handleClose)
     return () => dialog.removeEventListener('close', handleClose)
   }, [isOpen, portalTarget])
-
-  useEffect(() => {
-    if (!isOpen || highlightedIndex < 0) return
-    if (mouseHighlightRef.current) { mouseHighlightRef.current = false; return }
-    const listbox = listboxRef.current
-    if (!listbox) return
-    const item = listbox.children[highlightedIndex] as HTMLElement | undefined
-    if (!item) return
-    const itemTop = item.offsetTop
-    const itemBottom = itemTop + item.offsetHeight
-    const viewTop = listbox.scrollTop
-    const viewBottom = viewTop + listbox.clientHeight
-    if (itemTop < viewTop) {
-      listbox.scrollTop = itemTop
-    } else if (itemBottom > viewBottom) {
-      listbox.scrollTop = itemBottom - listbox.clientHeight
-    }
-  }, [highlightedIndex, isOpen, showSelectAll, listboxRef])
 
   useEffect(() => {
     const el = inputRef.current
@@ -308,12 +387,14 @@ export function useSelect(props: SelectProps) {
     isOpen,
     searchQuery,
     highlightedIndex,
+    scrollVersion,
     currentValues,
+    currentValuesSet,
     displayValue,
+    triggerTitle,
     selectedLabels,
     filteredOptions,
     filteredAllSelected,
-    filteredAllValues,
     itemCount,
     showSelectAll,
     loading: !!loading,
@@ -324,6 +405,7 @@ export function useSelect(props: SelectProps) {
     selectId,
     containerRef,
     listboxRef,
+    searchInputRef,
     setInputRef,
     dropdownPos,
     portalTarget,

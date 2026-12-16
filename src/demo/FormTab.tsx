@@ -1,9 +1,10 @@
+import { useMemo, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Check } from '../components/form/Check'
 import { FileUpload } from '../components/form/FileUpload'
 import { Input } from '../components/form/Input'
 import { RadioGroup } from '../components/form/RadioGroup'
-import { Select } from '../components/form/Select'
+import { Select, type SelectOption, type OptionValue } from '../components/form/Select'
 import { TextArea } from '../components/form/TextArea'
 import { paises } from './mockData'
 import type { UseFormRegister, UseFormHandleSubmit, UseFormReset, FormState } from 'react-hook-form'
@@ -28,7 +29,22 @@ type FormTabProps = {
   errors: FormState<FormValues>['errors']
 }
 
+const RECORD_COUNTS = [5000, 10000, 25000] as const
+
 export function FormTab({ register, handleSubmit, reset, errors }: FormTabProps) {
+  const [recordCount, setRecordCount] = useState<number>(5000)
+  const [singleLarge, setSingleLarge] = useState<OptionValue | undefined>()
+  const [multiLarge, setMultiLarge] = useState<OptionValue[]>([])
+
+  const largeOptions = useMemo<SelectOption[]>(
+    () =>
+      Array.from({ length: recordCount }, (_, i) => ({
+        value: `reg-${i + 1}`,
+        label: `Registro #${String(i + 1).padStart(5, '0')} — Paciente ejemplo ${i + 1}`,
+      })),
+    [recordCount],
+  )
+
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold text-foreground">Formulario</h2>
@@ -86,6 +102,70 @@ export function FormTab({ register, handleSubmit, reset, errors }: FormTabProps)
           </Button>
         </div>
       </form>
+
+      <div className="mt-10 space-y-6 border-t border-border pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              Select con muchos registros (virtualizado)
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Prueba scroll, búsqueda y &ldquo;Seleccionar todos&rdquo; usando la prop <code>options</code>.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {RECORD_COUNTS.map((count) => (
+              <Button
+                key={count}
+                type="button"
+                size="sm"
+                variant={recordCount === count ? 'solid' : 'soft'}
+                onClick={() => {
+                  setRecordCount(count)
+                  setSingleLarge(undefined)
+                  setMultiLarge([])
+                }}
+              >
+                {count.toLocaleString()}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <Select
+              key={`single-${recordCount}`}
+              label={`Simple (${recordCount.toLocaleString()} opciones)`}
+              placeholder="Buscar registro..."
+              options={largeOptions}
+              searchable
+              value={singleLarge}
+              onChange={(e) => setSingleLarge(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Seleccionado: <span className="font-medium text-foreground">{singleLarge || 'ninguno'}</span>
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Select
+              key={`multi-${recordCount}`}
+              label={`Múltiple + Seleccionar todos (${recordCount.toLocaleString()} opciones)`}
+              placeholder="Buscar y seleccionar..."
+              options={largeOptions}
+              multiple
+              searchable
+              selectAll
+              value={multiLarge}
+              onChange={(e) => setMultiLarge(e.target.value as unknown as OptionValue[])}
+            />
+            <p className="text-xs text-muted-foreground">
+              Seleccionados: <span className="font-medium text-foreground">{multiLarge.length.toLocaleString()}</span> / {recordCount.toLocaleString()}
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

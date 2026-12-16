@@ -40,9 +40,11 @@ export function chevronClass(isOpen: boolean) {
   return 'h-4 w-4 shrink-0 text-muted-foreground transition-transform' + (isOpen ? ' rotate-180' : '')
 }
 
-export const listboxClass = 'fixed z-50 overflow-y-auto scrollbar-none rounded-md border border-border bg-card shadow-lg'
+export const listboxClass = 'fixed z-50 flex flex-col overflow-hidden rounded-md border border-border bg-card shadow-lg'
 
-export const searchWrapperClass = 'sticky top-0 border-b border-border bg-card p-2'
+export const optionsScrollContainerClass = 'min-h-0 overflow-y-auto scrollbar-none'
+
+export const searchWrapperClass = 'shrink-0 border-b border-border bg-card p-2'
 
 export const searchInputBaseClass = 'w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground'
 
@@ -51,12 +53,13 @@ export function searchInputClass(colorScheme: ColorScheme) {
 }
 
 export function selectAllOptionClass(highlighted: boolean) {
-  return 'flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors text-foreground border-b border-border'
+  return 'flex shrink-0 cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors text-foreground border-b border-border'
     + (highlighted ? ' bg-muted' : '')
 }
 
-export function optionRowClass(highlighted: boolean, selected: boolean, colorScheme: ColorScheme) {
-  return 'flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition-colors text-foreground'
+export function optionRowClass(highlighted: boolean, selected: boolean, colorScheme: ColorScheme, virtualized = false) {
+  return 'flex cursor-pointer items-center gap-2 px-3 text-sm transition-colors text-foreground'
+    + (virtualized ? ' box-border overflow-hidden' : ' py-2')
     + (highlighted ? ' bg-muted' : '')
     + (selected ? ' ' + optionSelected[colorScheme] : '')
 }

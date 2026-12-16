@@ -24,12 +24,14 @@ export function Select(props: SelectProps) {
     isOpen,
     searchQuery,
     highlightedIndex,
+    scrollVersion,
     currentValues,
+    currentValuesSet,
     displayValue,
+    triggerTitle,
     selectedLabels,
     filteredOptions,
     filteredAllSelected,
-    filteredAllValues,
     showSelectAll,
     loading,
     multiple,
@@ -39,6 +41,7 @@ export function Select(props: SelectProps) {
     selectId,
     containerRef,
     listboxRef,
+    searchInputRef,
     setInputRef,
     dropdownPos,
     portalTarget,
@@ -73,7 +76,7 @@ export function Select(props: SelectProps) {
         >
           <span
             className={triggerValueClass(currentValues.length > 0)}
-            title={selectedLabels.join(', ')}
+            title={triggerTitle}
           >
             {currentValues.length > 0
               ? displayValue + (selectedLabels.length > SHOWN_DISPLAY ? ` +${selectedLabels.length - SHOWN_DISPLAY} más` : '')
@@ -99,7 +102,7 @@ export function Select(props: SelectProps) {
             {searchable && (
               <div className={searchWrapperClass}>
                 <input
-                  ref={(el) => { if (el) el.focus({ preventScroll: true }) }}
+                  ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={handleSearchChange}
@@ -116,11 +119,12 @@ export function Select(props: SelectProps) {
               showSelectAll={showSelectAll}
               filteredAllSelected={filteredAllSelected}
               highlightedIndex={highlightedIndex}
+              scrollVersion={scrollVersion}
+              maxHeight={dropdownPos.maxHeight}
               colorScheme={colorScheme}
-              currentValues={currentValues}
+              currentValuesSet={currentValuesSet}
               multiple={multiple}
               searchQuery={searchQuery}
-              filteredAllValues={filteredAllValues}
               onSelectAll={handleSelectAll}
               onOptionClick={handleOptionClick}
               onHighlight={handleHighlight}

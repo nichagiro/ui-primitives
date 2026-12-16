@@ -1,7 +1,7 @@
 export { Input } from './components/form/Input'
 export type { InputProps } from './components/form/Input'
 export { Select } from './components/form/Select'
-export type { SelectProps, OptionValue } from './components/form/Select'
+export type { SelectProps, SelectOption, OptionValue } from './components/form/Select'
 export { TextArea } from './components/form/TextArea'
 export type { TextAreaProps } from './components/form/TextArea'
 export { Check } from './components/form/Check'

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Select } from '../components/form/Select'
+import { Select, type SelectOption } from '../components/form/Select'
 import { Panel } from '../components/ui/Panel'
 
 const paises = [
@@ -9,6 +9,11 @@ const paises = [
   { value: 'co', label: 'Colombia' },
   { value: 'mx', label: 'México' },
 ]
+
+const largeOptions: SelectOption[] = Array.from({ length: 5000 }, (_, i) => ({
+  value: `reg-${i + 1}`,
+  label: `Registro #${String(i + 1).padStart(4, '0')} — Paciente ejemplo`,
+}))
 
 const meta: Meta<typeof Select> = {
   title: 'Form/Select',
@@ -59,6 +64,22 @@ export const InsidePanel: Story = {
           {paises.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </Select>
       </Panel>
+    </div>
+  ),
+}
+
+export const LargeDataset: Story = {
+  render: (args) => (
+    <div className="max-w-sm">
+      <Select
+        {...args}
+        label="Registros (5,000 opciones)"
+        placeholder="Buscá entre 5,000 registros..."
+        options={largeOptions}
+        searchable
+        multiple
+        selectAll
+      />
     </div>
   ),
 }
