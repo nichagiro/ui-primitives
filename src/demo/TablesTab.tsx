@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Chip } from '../components/ui/Chip'
-import { DataTable } from '../components/ui/DataTable'
-import { type CellEditPayload, type Column } from '../components/ui/DataTable'
+import { DataTable, type CellEditPayload, type Column, type HeaderVariant } from '../components/ui/DataTable'
+import type { ColorScheme } from '../types'
 import { users, columns, type User } from './mockData'
 
 const roleOptions = [
@@ -54,6 +54,8 @@ export function TablesTab({ onSelectedUserChange, onModalOpenChange }: TablesTab
   const [multipleSelected, setMultipleSelected] = useState<(string | number)[]>([1, 3, 5, 10])
   const [singleSelected, setSingleSelected] = useState<(string | number)[]>([3])
   const [tableLoading, setTableLoading] = useState(false)
+  const [headerVariant, setHeaderVariant] = useState<HeaderVariant>('soft')
+  const [headerScheme, setHeaderScheme] = useState<ColorScheme>('primary')
   const [editableUsers, setEditableUsers] = useState<User[]>(() => users.map((u) => ({ ...u })))
 
   const disabledKeys = users.filter((u) => u.status === 'Inactivo').map((u) => u.id)
@@ -65,6 +67,46 @@ export function TablesTab({ onSelectedUserChange, onModalOpenChange }: TablesTab
 
   return (
     <>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-foreground">Variantes de encabezado</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {(['muted', 'soft', 'solid'] as const).map((variant) => (
+              <Button
+                key={variant}
+                size="sm"
+                variant={headerVariant === variant ? 'solid' : 'ghost'}
+                colorScheme={headerScheme}
+                onClick={() => setHeaderVariant(variant)}
+              >
+                {variant}
+              </Button>
+            ))}
+            <span className="mx-1 text-border">|</span>
+            {(['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as const).map((scheme) => (
+              <Button
+                key={scheme}
+                size="sm"
+                variant={headerScheme === scheme ? 'soft' : 'ghost'}
+                colorScheme={scheme}
+                onClick={() => setHeaderScheme(scheme)}
+              >
+                {scheme}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <DataTable
+          columns={columns}
+          data={users.slice(0, 8)}
+          keyExtractor={(u) => u.id}
+          colorScheme={headerScheme}
+          headerVariant={headerVariant}
+          pageSize={5}
+          striped
+        />
+      </section>
+
       <section>
         <h2 className="mb-4 text-lg font-semibold text-foreground">Expandible</h2>
         <DataTable
@@ -112,6 +154,7 @@ export function TablesTab({ onSelectedUserChange, onModalOpenChange }: TablesTab
           data={users}
           keyExtractor={(u) => u.id}
           colorScheme='danger'
+          headerVariant="solid"
           pageSize={10}
           selection="multiple"
           selected={multipleSelected}

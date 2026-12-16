@@ -1,13 +1,13 @@
-import { cn } from '../../../lib/cn'
-import { getSelectAllButtonClass, getHeaderCellClass } from './helpers'
+import { getSelectAllButtonClass, getHeaderCellClass, getHeaderFixedCellClass } from './helpers'
 import { SortIcon } from './SortIcon'
 import { CheckIcon, MinusIcon } from '../../../lib/Icons'
-import type { Column, SelectionMode, SortDirection } from './types'
+import type { Column, HeaderVariant, SelectionMode, SortDirection } from './types'
 import type { ColorScheme } from '../../../types'
 
 type TableHeaderProps<T> = {
   columns: Column<T>[]
   colorScheme: ColorScheme
+  headerVariant: HeaderVariant
   selection: SelectionMode
   hasExpandToggle: boolean
   stickyFirst: boolean
@@ -23,6 +23,7 @@ type TableHeaderProps<T> = {
 export function TableHeader<T extends Record<string, unknown>>({
   columns,
   colorScheme,
+  headerVariant,
   selection,
   hasExpandToggle,
   stickyFirst,
@@ -37,14 +38,14 @@ export function TableHeader<T extends Record<string, unknown>>({
   return (
     <thead className="sticky top-0 z-30">
       <tr className="border-b border-border">
-        {hasExpandToggle && <th className={cn(thPadding, 'w-10 bg-muted')} />}
+        {hasExpandToggle && <th className={getHeaderFixedCellClass(thPadding, colorScheme, headerVariant)} />}
         {selection !== 'none' && (
-          <th className={cn(thPadding, 'w-10 text-center bg-muted')}>
+          <th className={getHeaderFixedCellClass(thPadding, colorScheme, headerVariant, 'text-center')}>
             {selection === 'multiple' && (
               <button
                 type="button"
                 onClick={onSelectAll}
-                className={getSelectAllButtonClass(allPageSelected || somePageSelected, colorScheme)}
+                className={getSelectAllButtonClass(allPageSelected || somePageSelected, colorScheme, headerVariant)}
                 aria-label={allPageSelected ? 'Deseleccionar todo' : 'Seleccionar todo'}
               >
                 {allPageSelected
@@ -59,7 +60,7 @@ export function TableHeader<T extends Record<string, unknown>>({
         {columns.map((col, i) => (
           <th
             key={String(col.key ?? col.header)}
-            className={getHeaderCellClass(thPadding, col.sortable, stickyFirst && i === 0, col.className)}
+            className={getHeaderCellClass(thPadding, colorScheme, headerVariant, col.sortable, stickyFirst && i === 0, col.className)}
             onClick={() => onSort(i)}
           >
             <span className="inline-flex items-center gap-1.5">

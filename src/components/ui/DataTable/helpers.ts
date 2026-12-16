@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../../lib/cn'
-import type { Column, Density } from './types'
+import type { Column, Density, HeaderVariant } from './types'
 import type { ColorScheme } from '../../../types'
 
 export function estimateRowHeight(density: Density): number {
@@ -22,10 +22,19 @@ const selectedBg: Record<ColorScheme, string> = {
   info: 'bg-info/10',
 }
 
+const stripedBg: Record<ColorScheme, string> = {
+  primary: 'bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-card))]',
+  secondary: 'bg-muted',
+  success: 'bg-[color-mix(in_oklab,var(--color-success)_5%,var(--color-card))]',
+  warning: 'bg-[color-mix(in_oklab,var(--color-warning)_7%,var(--color-card))]',
+  danger: 'bg-[color-mix(in_oklab,var(--color-danger)_5%,var(--color-card))]',
+  info: 'bg-[color-mix(in_oklab,var(--color-info)_5%,var(--color-card))]',
+}
+
 export function getRowBg(idx: number, isSelected: boolean, striped: boolean, colorScheme: ColorScheme): string {
   if (isSelected) return selectedBg[colorScheme]
   if (!striped) return 'bg-card'
-  return idx % 2 === 0 ? 'bg-card' : 'bg-muted'
+  return idx % 2 === 0 ? 'bg-card' : stripedBg[colorScheme]
 }
 
 const editFocusRing: Record<ColorScheme, string> = {
@@ -69,6 +78,30 @@ const selectedText: Record<ColorScheme, string> = {
   info: 'text-info',
 }
 
+const headerSolidScheme: Record<ColorScheme, string> = {
+  primary: 'bg-primary text-primary-foreground',
+  secondary: 'bg-secondary text-secondary-foreground',
+  success: 'bg-success text-success-foreground',
+  warning: 'bg-warning text-warning-foreground',
+  danger: 'bg-danger text-danger-foreground',
+  info: 'bg-info text-info-foreground',
+}
+
+const headerSoftScheme: Record<ColorScheme, string> = {
+  primary: 'bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--color-card))] text-primary',
+  secondary: 'bg-[color-mix(in_oklab,var(--color-secondary)_60%,var(--color-card))] text-secondary-foreground',
+  success: 'bg-[color-mix(in_oklab,var(--color-success)_12%,var(--color-card))] text-success',
+  warning: 'bg-[color-mix(in_oklab,var(--color-warning)_16%,var(--color-card))] text-warning',
+  danger: 'bg-[color-mix(in_oklab,var(--color-danger)_12%,var(--color-card))] text-danger',
+  info: 'bg-[color-mix(in_oklab,var(--color-info)_12%,var(--color-card))] text-info',
+}
+
+function getHeaderSchemeClass(colorScheme: ColorScheme, headerVariant: HeaderVariant): string {
+  if (headerVariant === 'solid') return headerSolidScheme[colorScheme]
+  if (headerVariant === 'soft') return headerSoftScheme[colorScheme]
+  return 'bg-muted text-muted-foreground'
+}
+
 const selectAllCls: Record<ColorScheme, string> = {
   primary: 'border-primary bg-primary text-primary-foreground',
   secondary: 'border-secondary bg-secondary text-secondary-foreground',
@@ -78,10 +111,25 @@ const selectAllCls: Record<ColorScheme, string> = {
   info: 'border-info bg-info text-info-foreground',
 }
 
+const selectAllSolidCls: Record<ColorScheme, string> = {
+  primary: 'border-primary-foreground bg-primary-foreground text-primary',
+  secondary: 'border-secondary-foreground bg-secondary-foreground text-secondary',
+  success: 'border-success-foreground bg-success-foreground text-success',
+  warning: 'border-warning-foreground bg-warning-foreground text-warning',
+  danger: 'border-danger-foreground bg-danger-foreground text-danger',
+  info: 'border-info-foreground bg-info-foreground text-info',
+}
+
 export const expandButtonClass = 'flex w-full items-center justify-center py-1 text-muted-foreground transition-colors hover:text-foreground'
 export const editButtonClass = 'ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/edit:opacity-100 disabled:opacity-0'
 
-export function getSelectAllButtonClass(active: boolean, colorScheme: ColorScheme): string {
+export function getSelectAllButtonClass(active: boolean, colorScheme: ColorScheme, headerVariant: HeaderVariant): string {
+  if (headerVariant === 'solid') {
+    return cn(
+      'mx-auto flex h-4 w-4 items-center justify-center rounded border transition-colors',
+      active ? selectAllSolidCls[colorScheme] : 'border-current/60 hover:border-current',
+    )
+  }
   return cn(
     'mx-auto flex h-4 w-4 items-center justify-center rounded border transition-colors',
     active ? selectAllCls[colorScheme] : 'border-muted-foreground/40 hover:border-muted-foreground/60',
@@ -92,11 +140,28 @@ export function getExpandChevronClass(isExpanded: boolean): string {
   return cn('h-4 w-4 transition-transform', isExpanded && 'rotate-90')
 }
 
-export function getHeaderCellClass(thPadding: string, sortable: boolean | undefined, sticky: boolean, colClassName?: string): string {
+export function getHeaderFixedCellClass(
+  thPadding: string,
+  colorScheme: ColorScheme,
+  headerVariant: HeaderVariant,
+  extra?: string,
+): string {
+  return cn(thPadding, 'w-10', getHeaderSchemeClass(colorScheme, headerVariant), extra)
+}
+
+export function getHeaderCellClass(
+  thPadding: string,
+  colorScheme: ColorScheme,
+  headerVariant: HeaderVariant,
+  sortable: boolean | undefined,
+  sticky: boolean,
+  colClassName?: string,
+): string {
   return cn(
     thPadding,
-    'bg-muted text-left text-xs font-bold uppercase tracking-wider text-muted-foreground',
-    sortable && 'cursor-pointer select-none hover:text-foreground',
+    getHeaderSchemeClass(colorScheme, headerVariant),
+    'text-left text-xs font-bold uppercase tracking-wider',
+    sortable && (headerVariant === 'muted' ? 'cursor-pointer select-none hover:text-foreground' : 'cursor-pointer select-none hover:brightness-95'),
     sticky && 'sticky left-0 z-20',
     colClassName,
   )

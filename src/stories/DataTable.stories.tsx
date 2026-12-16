@@ -48,6 +48,8 @@ const meta: Meta<typeof DataTable> = {
   component: DataTable,
   tags: ['autodocs'],
   argTypes: {
+    colorScheme: { control: 'select', options: ['primary', 'secondary', 'success', 'warning', 'danger', 'info'] },
+    headerVariant: { control: 'select', options: ['muted', 'soft', 'solid'] },
     striped: { control: 'boolean' },
     scrollable: { control: 'boolean' },
     scrollHeight: { control: 'number' },
@@ -327,4 +329,44 @@ export const EditableWithInputProps: Story = {
       console.log('Cell edited', payload)
     },
   },
+}
+
+export const HeaderVariants: Story = {
+  render: () => (
+    <div className="space-y-6">
+      {(['muted', 'soft', 'solid'] as const).map((headerVariant) => (
+        <DataTable
+          key={headerVariant}
+          colorScheme="primary"
+          headerVariant={headerVariant}
+          columns={columns}
+          data={users.slice(0, 2)}
+          keyExtractor={(u) => u.id}
+          searchable={false}
+          showPageSize={false}
+          pageSize={2}
+        />
+      ))}
+    </div>
+  ),
+}
+
+export const ColorSchemes: Story = {
+  render: () => (
+    <div className="space-y-6">
+      {(['primary', 'secondary', 'success', 'warning', 'danger', 'info'] as const).map((scheme) => (
+        <DataTable
+          key={scheme}
+          colorScheme={scheme}
+          headerVariant="solid"
+          columns={columns}
+          data={users.slice(0, 2)}
+          keyExtractor={(u) => u.id}
+          searchable={false}
+          showPageSize={false}
+          pageSize={2}
+        />
+      ))}
+    </div>
+  ),
 }

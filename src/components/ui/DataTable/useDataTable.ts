@@ -16,6 +16,7 @@ export function useDataTable<T extends Record<string, unknown>>({
   data,
   keyExtractor,
   colorScheme: outerColorScheme,
+  headerVariant = 'muted',
   pageSize: defaultPageSizeProp,
   pageSizeOptions: pageSizeOptionsProp,
   searchable = true,
@@ -275,6 +276,7 @@ export function useDataTable<T extends Record<string, unknown>>({
     headerProps: {
       columns,
       colorScheme,
+      headerVariant,
       selection,
       hasExpandToggle,
       stickyFirst,

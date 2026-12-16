@@ -17,6 +17,7 @@ const meta: Meta<typeof DocumentCollector> = {
   argTypes: {
     scope: { control: 'select', options: ['historical', 'current'] },
     useMock: { control: 'boolean' },
+    defaultOpen: { control: 'boolean' },
     triggerLabel: { control: 'text' },
     title: { control: 'text' },
   },
@@ -33,17 +34,18 @@ export const Default: Story = {
 
 export const WithInitialFilters: Story = {
   args: {
-    defaultOpen: true,
     useMock: true,
     medicalRecordId: '37579141',
     admissionId: '0',
+    invoiceId: 11636477,
+    triggerLabel: 'Digitalizar Documentos (HC 37579141)',
   },
 }
 
 export const EmptyState: Story = {
   args: {
-    defaultOpen: true,
     useMock: true,
+    triggerLabel: 'Digitalizar Documentos (Sin filtros)',
   },
 }
 
@@ -62,9 +64,9 @@ export const CustomTriggerButton: Story = {
 
 export const WithSpecificAdmission: Story = {
   args: {
-    defaultOpen: true,
     useMock: true,
     medicalRecordId: '37579141',
     admissionId: '458912',
+    triggerLabel: 'Digitalizar Documentos (Ingreso 458912)',
   },
 }

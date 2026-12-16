@@ -6,7 +6,7 @@ type SortIconProps = {
 }
 
 function arrowClass(active: boolean, direction: SortDirection, arrow: 'asc' | 'desc') {
-  return 'h-1.5 w-2 ' + (active && direction === arrow ? 'text-foreground' : 'text-muted-foreground/30')
+  return 'h-1.5 w-2 ' + (active && direction === arrow ? 'opacity-100' : 'opacity-40')
 }
 
 export function SortIcon({ active, direction }: SortIconProps) {

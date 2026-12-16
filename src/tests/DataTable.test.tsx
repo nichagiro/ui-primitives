@@ -32,6 +32,31 @@ function dataRows(): number {
 }
 
 describe('DataTable', () => {
+  it('supports headerVariant muted (default), soft and solid with colorScheme', () => {
+    const { rerender } = render(<DataTable columns={columns} data={users} keyExtractor={(u) => u.id} />)
+    const defaultHeader = screen.getByRole('columnheader', { name: 'Nombre' })
+    expect(defaultHeader.className).toContain('bg-muted')
+    expect(defaultHeader.className).toContain('text-muted-foreground')
+
+    rerender(<DataTable columns={columns} data={users} keyExtractor={(u) => u.id} colorScheme="primary" headerVariant="soft" />)
+    const softHeader = screen.getByRole('columnheader', { name: 'Nombre' })
+    expect(softHeader.className).toContain('text-primary')
+    expect(softHeader.className).toContain('color-mix')
+
+    rerender(<DataTable columns={columns} data={users} keyExtractor={(u) => u.id} colorScheme="danger" headerVariant="solid" />)
+    const solidHeader = screen.getByRole('columnheader', { name: 'Nombre' })
+    expect(solidHeader.className).toContain('bg-danger')
+    expect(solidHeader.className).toContain('text-danger-foreground')
+  })
+
+  it('tints odd striped rows subtly with colorScheme', () => {
+    render(<DataTable columns={columns} data={users} keyExtractor={(u) => u.id} colorScheme="danger" striped />)
+    const evenCell = screen.getByText('Juan').closest('td')!
+    const oddCell = screen.getByText('María').closest('td')!
+    expect(evenCell.className).toContain('bg-card')
+    expect(oddCell.className).toContain('--color-danger')
+  })
+
   it('renders headers', () => {
     render(<DataTable columns={columns} data={users} keyExtractor={(u) => u.id} />)
     expect(screen.getByText('Nombre')).toBeInTheDocument()

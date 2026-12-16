@@ -35,12 +35,15 @@ export type SelectionMode = 'none' | 'single' | 'multiple'
 
 export type Density = 'default' | 'compact'
 
+export type HeaderVariant = 'muted' | 'soft' | 'solid'
+
 export type DataTableProps<T> = {
   columns: Column<T>[]
   data: T[]
   keyExtractor: (row: T) => string | number
   className?: string
   colorScheme?: ColorScheme
+  headerVariant?: HeaderVariant
   pageSize?: number
   pageSizeOptions?: number[]
   searchable?: boolean

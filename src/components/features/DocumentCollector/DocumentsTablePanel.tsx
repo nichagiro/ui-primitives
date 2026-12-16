@@ -96,6 +96,7 @@ export function DocumentsTablePanel({
         data={documents}
         keyExtractor={(row) => row.id}
         colorScheme="primary"
+        headerVariant="soft"
         loading={loading}
         density="compact"
         striped
