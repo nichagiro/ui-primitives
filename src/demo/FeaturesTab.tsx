@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { DocumentCollector } from '../components/features/DocumentCollector'
 import { BuscarPaciente, type PatientRecord } from '../components/features/BuscarPaciente'
+import { PendientesAdmision, type PendingItem } from '../components/features/PendientesAdmision'
 
 export function FeaturesTab() {
   const [selectedPatient, setSelectedPatient] = useState<PatientRecord | null>(null)
+  const [selectedPendings, setSelectedPendings] = useState<PendingItem[]>([])
 
   return (
     <section className="space-y-6">
@@ -23,25 +25,22 @@ export function FeaturesTab() {
           buttonProps={{ size: 'sm' }}
           onSelect={setSelectedPatient}
         />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <BuscarPaciente
-          triggerMode="input"
-          value={selectedPatient}
-          onSelect={setSelectedPatient}
-          onClear={() => setSelectedPatient(null)}
-          inputProps={{
-            label: 'Paciente (modo Input)',
-            placeholder: 'Clic o Enter para buscar paciente...',
-            isRequired: true,
-          }}
+        <PendientesAdmision
+          patientId={10417614}
+          buttonProps={{ size: 'sm' }}
+          onSelect={setSelectedPendings}
         />
       </div>
 
       {selectedPatient && (
         <pre className="overflow-x-auto rounded-lg border border-border bg-card p-3 text-xs text-foreground">
           {JSON.stringify(selectedPatient, null, 2)}
+        </pre>
+      )}
+
+      {selectedPendings.length > 0 && (
+        <pre className="overflow-x-auto rounded-lg border border-border bg-card p-3 text-xs text-foreground">
+          {JSON.stringify(selectedPendings, null, 2)}
         </pre>
       )}
     </section>

@@ -6,10 +6,7 @@ export {
 } from './helpers'
 export { PATIENT_SEARCH_BY } from './types'
 export type {
-  BuscarPacienteInputProps,
   BuscarPacienteProps,
-  BuscarPacienteTriggerContext,
-  BuscarPacienteTriggerMode,
   PatientRecord,
   PatientSearchBy,
   PatientSearchErrors,

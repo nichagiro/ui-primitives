@@ -45,14 +45,24 @@ export {
   getPatientFullName,
 } from './components/features/BuscarPaciente'
 export type {
-  BuscarPacienteInputProps,
   BuscarPacienteProps,
-  BuscarPacienteTriggerContext,
-  BuscarPacienteTriggerMode,
   PatientRecord,
   PatientSearchBy,
   PatientSearchErrors,
   PatientSearchParams,
 } from './components/features/BuscarPaciente'
+export {
+  PendientesAdmision,
+  DEFAULT_PENDING_ADMISSIONS_URL,
+  DEFAULT_PENDING_COLUMNS,
+  formatPendingDate,
+  getPendingItemKey,
+  isOverdueAppointment,
+} from './components/features/PendientesAdmision'
+export type {
+  PendientesAdmisionProps,
+  PendingItem,
+  PendingSelectionMode,
+} from './components/features/PendientesAdmision'
 
 export type { ColorScheme } from './types'

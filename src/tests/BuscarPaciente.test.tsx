@@ -1,11 +1,9 @@
-import { useState } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BuscarPaciente,
   PATIENT_SEARCH_BY,
-  type PatientRecord,
 } from '../components/features/BuscarPaciente'
 import { MOCK_PATIENTS } from '../components/features/BuscarPaciente/mocks'
 
@@ -26,6 +24,21 @@ function setupDialogMocks() {
 describe('BuscarPaciente', () => {
   beforeEach(() => {
     setupDialogMocks()
+  })
+
+  it('renders trigger button with danger colorScheme by default and supports custom buttonProps', () => {
+    const { rerender } = render(<BuscarPaciente />)
+    const defaultBtn = screen.getByRole('button', { name: 'Buscar Paciente' })
+    expect(defaultBtn.className).toContain('bg-danger')
+
+    rerender(
+      <BuscarPaciente
+        triggerLabel="Elegir Paciente"
+        buttonProps={{ colorScheme: 'primary', variant: 'soft', size: 'sm' }}
+      />,
+    )
+    const customBtn = screen.getByRole('button', { name: 'Elegir Paciente' })
+    expect(customBtn.className).toContain('text-primary')
   })
 
   it('opens modal from default button, searches by document, selects row and returns full patient object', async () => {
@@ -93,42 +106,6 @@ describe('BuscarPaciente', () => {
     expect(screen.getByText('CD 1107512506')).toBeInTheDocument()
   })
 
-  it('reflects selected patient in input trigger mode and supports clearing', async () => {
-    const user = userEvent.setup()
-    const onSelect = vi.fn()
-    const onClear = vi.fn()
-
-    render(
-      <BuscarPaciente
-        triggerMode="input"
-        inputProps={{
-          label: 'Paciente',
-          placeholder: 'Elegir paciente...',
-          isRequired: true,
-        }}
-        onSelect={onSelect}
-        onClear={onClear}
-      />,
-    )
-
-    const triggerInput = screen.getByPlaceholderText('Elegir paciente...')
-    expect(triggerInput).toHaveValue('')
-
-    await user.click(triggerInput)
-    await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '31987456')
-    await user.click(screen.getByRole('button', { name: 'Buscar' }))
-
-    await user.click(await screen.findByText('Angela Patricia Rojas Caicedo'))
-    await user.click(screen.getByRole('button', { name: 'Seleccionar paciente' }))
-
-    expect(onSelect).toHaveBeenCalledWith(MOCK_PATIENTS[5])
-    expect(triggerInput).toHaveValue('CC 31987456 - Angela Patricia Rojas Caicedo')
-
-    await user.click(screen.getByRole('button', { name: 'Limpiar paciente' }))
-    expect(onClear).toHaveBeenCalledTimes(1)
-    expect(triggerInput).toHaveValue('')
-  })
-
   it('auto-queries when initial documentNumber is provided', async () => {
     const user = userEvent.setup()
     render(<BuscarPaciente documentNumber="458912" />)
@@ -160,33 +137,56 @@ describe('BuscarPaciente', () => {
     })
   })
 
-  it('closes without firing onSelect on cancel and preserves existing selection', async () => {
+  it('closes without firing onSelect on cancel', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    function ControlledHarness() {
-      const [patient, setPatient] = useState<PatientRecord | null>(MOCK_PATIENTS[0])
-      return (
-        <BuscarPaciente
-          triggerMode="input"
-          value={patient}
-          onSelect={(p) => {
-            setPatient(p)
-            onSelect(p)
-          }}
-        />
-      )
-    }
-
-    render(<ControlledHarness />)
-    const input = screen.getByPlaceholderText('Seleccionar paciente...')
-    expect(input).toHaveValue('CC 1107512506 - Nicolas Chamorro')
+    render(<BuscarPaciente documentNumber="1144098211" onSelect={onSelect} />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    await user.click(await screen.findByText('María Fernanda Gómez Rojas'))
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(onSelect).not.toHaveBeenCalled()
-    expect(input).toHaveValue('CC 1107512506 - Nicolas Chamorro')
+  })
+
+  it('hides trigger button when hideTrigger is true and opens modal via controlled open prop', async () => {
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    const onSelect = vi.fn()
+
+    const { rerender } = render(
+      <BuscarPaciente
+        hideTrigger
+        open={false}
+        onOpenChange={onOpenChange}
+        documentNumber="1144098211"
+        onSelect={onSelect}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Buscar Paciente' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    rerender(
+      <BuscarPaciente
+        hideTrigger
+        open={true}
+        onOpenChange={onOpenChange}
+        documentNumber="1144098211"
+        onSelect={onSelect}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Buscar Paciente' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Búsqueda de Pacientes' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: /Número de documento/i })).toHaveValue('1144098211')
+
+    await user.click(await screen.findByText('María Fernanda Gómez Rojas'))
+    await user.click(screen.getByRole('button', { name: 'Seleccionar paciente' }))
+
+    expect(onSelect).toHaveBeenCalledWith(MOCK_PATIENTS[2])
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

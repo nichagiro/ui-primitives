@@ -8,6 +8,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 ## [Unreleased]
 
 ### Añadido
+- `DataTable`: prop `isRowSelectable?: (row: T) => boolean` para excluir filas específicas de la selección (sin indicador visual ni interacción) manteniendo su apariencia normal.
+- `PendientesAdmision`: nuevo componente de lógica extendida en `src/components/features/PendientesAdmision/` para consultar y seleccionar pendientes de admisión por paciente (`GET /api/v1/admissions/patients/{id}/pending`), con filtros por texto y tipo de pendiente, filas hijas (`children`) visibles con prefijo `↳`, resaltado configurable (`isRowHighlighted`, por defecto citas vencidas), selección simple o múltiple y modo `useMock`.
 - `DocumentCollector`: nuevo componente de lógica extendida en `src/components/features/DocumentCollector/` para consultar, adjuntar, descargar y eliminar documentos clínicos con soporte de autoconsulta, procedimientos, formatos `image/*` y `.pdf`, y modo `useMock`.
 - Capa HTTP interna (`src/api/`) con `fetcher` y `unwrapApiResponse`, y hook `useRequest` (`src/hooks/`).
 - `RadioGroup`: soporte para `value` controlado y `defaultValue`.

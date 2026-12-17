@@ -96,6 +96,7 @@ export type DocumentCollectorProps = {
   scope?: DocumentScope
   triggerLabel?: ReactNode
   buttonProps?: Omit<ButtonProps, 'onClick'>
+  hideTrigger?: boolean
   title?: string
   defaultOpen?: boolean
   open?: boolean

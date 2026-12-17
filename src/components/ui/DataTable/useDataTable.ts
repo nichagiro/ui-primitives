@@ -42,6 +42,7 @@ export function useDataTable<T extends Record<string, unknown>>({
   onCellEdit,
   rowHeight: outerRowHeight,
   disabledRows: disabledRowKeys = [],
+  isRowSelectable,
 }: DataTableProps<T>) {
   const colorScheme: ColorScheme = outerColorScheme ?? 'primary'
   const pageSizeOptions = pageSizeOptionsProp ?? [10, 20, 50, 100]
@@ -64,6 +65,8 @@ export function useDataTable<T extends Record<string, unknown>>({
   const effectiveExpanded = controlledExpanded ?? internalExpanded
 
   const isDisabled = (key: string | number) => disabledRowKeys.includes(key)
+  const isSelectable = (row: T) => (isRowSelectable ? isRowSelectable(row) : true)
+  const canSelectRow = (row: T) => !isDisabled(keyExtractor(row)) && isSelectable(row)
 
   function handleSort(colIndex: number) {
     if (!columns[colIndex].sortable) return
@@ -77,6 +80,8 @@ export function useDataTable<T extends Record<string, unknown>>({
 
   function toggleSelection(key: string | number) {
     if (isDisabled(key)) return
+    const targetRow = data.find((row) => keyExtractor(row) === key)
+    if (targetRow && !isSelectable(targetRow)) return
     let newSelected: (string | number)[]
     if (selection === 'single') {
       newSelected = effectiveSelected.includes(key) ? [] : [key]
@@ -121,7 +126,7 @@ export function useDataTable<T extends Record<string, unknown>>({
 
   function handleSelectAll() {
     const pageKeySet = new Set(
-      paginated.filter((row) => !isDisabled(keyExtractor(row))).map((row) => keyExtractor(row))
+      paginated.filter(canSelectRow).map((row) => keyExtractor(row))
     )
     const effectiveSet = new Set(effectiveSelected)
     const allSelected = [...pageKeySet].every((k) => effectiveSet.has(k))
@@ -212,7 +217,7 @@ export function useDataTable<T extends Record<string, unknown>>({
   const startRecord = sorted.length === 0 ? 0 : (clampedPage - 1) * pageSize + 1
   const endRecord = Math.min(clampedPage * pageSize, sorted.length)
 
-  const pageKeys = paginated.filter((row) => !isDisabled(keyExtractor(row))).map((row) => keyExtractor(row))
+  const pageKeys = paginated.filter(canSelectRow).map((row) => keyExtractor(row))
   const allPageSelected = pageKeys.length > 0 && pageKeys.every((k) => effectiveSelected.includes(k))
   const somePageSelected = pageKeys.some((k) => effectiveSelected.includes(k))
 
@@ -243,6 +248,7 @@ export function useDataTable<T extends Record<string, unknown>>({
     isSelected: (key) => effectiveSelected.includes(key),
     isExpanded: (key) => effectiveExpanded.includes(key),
     isDisabled,
+    isSelectable,
     toggleSelection,
     toggleExpanded,
     startEdit,

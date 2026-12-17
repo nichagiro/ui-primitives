@@ -31,13 +31,13 @@ export function TableRow<T extends Record<string, unknown>>({ view, row, idx }: 
     tdPadding,
     editTrigger,
     renderExpanded,
-    hasRowInteraction,
     expandOnRowClickEff,
     editing,
     colCount,
     isSelected: checkSelected,
     isExpanded: checkExpanded,
     isDisabled,
+    isSelectable,
     toggleSelection,
     toggleExpanded,
     startEdit,
@@ -50,6 +50,8 @@ export function TableRow<T extends Record<string, unknown>>({ view, row, idx }: 
   const isSelected = checkSelected(key)
   const isExpanded = checkExpanded(key)
   const disabled = isDisabled(key)
+  const selectable = isSelectable(row)
+  const rowHasInteraction = (selection !== 'none' && selectable) || !!onRowClick || expandOnRowClickEff
   const rowCls = view.rowClassName?.(row)
 
   return (
@@ -58,12 +60,12 @@ export function TableRow<T extends Record<string, unknown>>({ view, row, idx }: 
         data-striped={striped ? (idx % 2 === 0 ? 'even' : 'odd') : undefined}
         aria-disabled={disabled ? true : undefined}
         onClick={disabled ? undefined : () => {
-          if (selection !== 'none') toggleSelection(key)
+          if (selection !== 'none' && selectable) toggleSelection(key)
           else if (expandOnRowClickEff) toggleExpanded(key)
           onRowClick?.(row)
         }}
         className={getRowClass({
-          hasRowInteraction,
+          hasRowInteraction: rowHasInteraction,
           disabled,
           isSelected,
           colorScheme,
@@ -86,11 +88,13 @@ export function TableRow<T extends Record<string, unknown>>({ view, row, idx }: 
         )}
         {selection !== 'none' && (
           <td className={getFixedCellClass(tdPadding, idx, isSelected, striped, colorScheme, rowCls)}>
-            <SelectionCell
-              mode={selection === 'multiple' ? 'checkbox' : 'radio'}
-              isSelected={isSelected}
-              colorScheme={colorScheme}
-            />
+            {selectable && (
+              <SelectionCell
+                mode={selection === 'multiple' ? 'checkbox' : 'radio'}
+                isSelected={isSelected}
+                colorScheme={colorScheme}
+              />
+            )}
           </td>
         )}
         {columns.map((col, i) => {

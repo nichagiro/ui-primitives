@@ -591,6 +591,49 @@ describe('DataTable - DisabledRows', () => {
   })
 })
 
+describe('DataTable - isRowSelectable', () => {
+  it('hides SelectionCell on non-selectable rows without applying disabled styling', () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={users}
+        keyExtractor={(u) => u.id}
+        selection="multiple"
+        isRowSelectable={(u) => u.id !== 2}
+      />
+    )
+
+    const row1 = screen.getByText('Juan').closest('tr')!
+    const row2 = screen.getByText('María').closest('tr')!
+
+    expect(row1.querySelector('td')?.querySelector('span')).toBeInTheDocument()
+    expect(row2.querySelector('td')?.querySelector('span')).not.toBeInTheDocument()
+    expect(row2).not.toHaveAttribute('aria-disabled')
+    expect(row2).not.toHaveClass('opacity-50')
+  })
+
+  it('ignores non-selectable rows on click and on select-all', async () => {
+    const user = userEvent.setup()
+    const onSelectionChange = vi.fn()
+    render(
+      <DataTable
+        columns={columns}
+        data={users}
+        keyExtractor={(u) => u.id}
+        selection="multiple"
+        isRowSelectable={(u) => u.id !== 2}
+        onSelectionChange={onSelectionChange}
+      />
+    )
+
+    await user.click(screen.getByText('María'))
+    expect(onSelectionChange).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Seleccionar todo' }))
+    expect(onSelectionChange).toHaveBeenCalledWith([1])
+  })
+})
+
 describe('DataTable - CellEditor props', () => {
   type User = { id: number; name: string; age: number; email: string; role: string }
   const users: User[] = [

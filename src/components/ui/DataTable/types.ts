@@ -69,6 +69,7 @@ export type DataTableProps<T> = {
   editTrigger?: EditTrigger
   onCellEdit?: (payload: CellEditPayload<T>) => void
   disabledRows?: (string | number)[]
+  isRowSelectable?: (row: T) => boolean
 }
 
 /**
@@ -94,6 +95,7 @@ export type TableView<T> = {
   isSelected: (key: string | number) => boolean
   isExpanded: (key: string | number) => boolean
   isDisabled: (key: string | number) => boolean
+  isSelectable: (row: T) => boolean
   toggleSelection: (key: string | number) => void
   toggleExpanded: (key: string | number) => void
   startEdit: (rowKey: string | number, colKey: string) => void

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   BuscarPaciente,
+  formatPatientLabel,
   type PatientRecord,
 } from '../components/features/BuscarPaciente'
 import { Button } from '../components/ui/Button'
@@ -12,9 +13,9 @@ const meta: Meta<typeof BuscarPaciente> = {
   component: BuscarPaciente,
   tags: ['autodocs'],
   argTypes: {
-    triggerMode: { control: 'select', options: ['button', 'input'] },
     useMock: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    hideTrigger: { control: 'boolean' },
     closeOnSelect: { control: 'boolean' },
     triggerLabel: { control: 'text' },
     title: { control: 'text' },
@@ -30,22 +31,22 @@ export const Default: Story = {
   },
 }
 
-export const InputTrigger: Story = {
+export const WithSelectionState: Story = {
   render: () => {
     const [selected, setSelected] = useState<PatientRecord | null>(null)
     return (
-      <div className="max-w-md space-y-4">
-        <BuscarPaciente
-          triggerMode="input"
-          value={selected}
-          onSelect={setSelected}
-          onClear={() => setSelected(null)}
-          inputProps={{
-            label: 'Paciente',
-            placeholder: 'Clic o Enter para buscar paciente...',
-            isRequired: true,
-          }}
-        />
+      <div className="max-w-lg space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <BuscarPaciente
+            useMock
+            onSelect={setSelected}
+          />
+          {selected && (
+            <Chip variant="primary" size="sm">
+              {formatPatientLabel(selected)}
+            </Chip>
+          )}
+        </div>
         {selected && (
           <pre className="overflow-x-auto rounded-md border border-border bg-card p-3 text-xs text-foreground">
             {JSON.stringify(selected, null, 2)}
@@ -61,52 +62,44 @@ export const WithInitialDocument: Story = {
     useMock: true,
     documentNumber: '1107512506',
     triggerLabel: 'Buscar documento 1107512506',
+  },
+}
+
+export const CustomTriggerButton: Story = {
+  args: {
+    useMock: true,
+    triggerLabel: 'Seleccionar Paciente',
     buttonProps: {
       colorScheme: 'primary',
       variant: 'soft',
+      size: 'sm',
     },
   },
 }
 
-export const CustomTrigger: Story = {
-  render: () => (
-    <BuscarPaciente
-      useMock
-      renderTrigger={({ open, selectedPatient, displayValue }) => (
+export const ControlledWithoutTrigger: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false)
+    const [selected, setSelected] = useState<PatientRecord | null>(null)
+    return (
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" colorScheme="primary" size="sm" onClick={open}>
-            {selectedPatient ? 'Cambiar paciente' : 'Elegir paciente'}
+          <Button type="button" colorScheme="primary" size="sm" onClick={() => setOpen(true)}>
+            Abrir buscador desde acción externa
           </Button>
-          {selectedPatient && (
+          {selected && (
             <Chip variant="primary" size="sm">
-              {displayValue}
+              {formatPatientLabel(selected)}
             </Chip>
           )}
         </div>
-      )}
-    />
-  ),
-}
-
-export const ControlledModal: Story = {
-  render: () => {
-    const [open, setOpen] = useState(false)
-    const [patient, setPatient] = useState<PatientRecord | null>(null)
-    return (
-      <div className="space-y-3">
-        <Button type="button" size="sm" onClick={() => setOpen(true)}>
-          Abrir buscador controlado
-        </Button>
         <BuscarPaciente
+          hideTrigger
           open={open}
           onOpenChange={setOpen}
-          value={patient}
-          onSelect={setPatient}
-          renderTrigger={() => null}
+          useMock
+          onSelect={setSelected}
         />
-        <p className="text-sm text-muted-foreground">
-          Seleccionado: {patient ? patient.identificacion : 'ninguno'}
-        </p>
       </div>
     )
   },

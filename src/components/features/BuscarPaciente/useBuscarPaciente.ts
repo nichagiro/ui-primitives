@@ -4,7 +4,6 @@ import { fetchPatients } from './api'
 import {
   DEFAULT_PATIENT_COLUMNS,
   DEFAULT_PATIENTS_SEARCH_URL,
-  formatPatientLabel,
   hasSearchErrors,
   validateSearchParams,
 } from './helpers'
@@ -23,17 +22,13 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     open: controlledOpen,
     onOpenChange,
     closeOnSelect = true,
-    value: controlledValue,
-    defaultValue = null,
     onSelect,
-    onClear,
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     endpoint = DEFAULT_PATIENTS_SEARCH_URL,
     useMock = true,
     onSearch,
     columns = DEFAULT_PATIENT_COLUMNS,
-    formatSelectedLabel = formatPatientLabel,
   } = props
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -50,11 +45,8 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     [isControlledOpen, onOpenChange],
   )
 
-  const [internalSelectedPatient, setInternalSelectedPatient] = useState<PatientRecord | null>(defaultValue)
-  const isControlledValue = controlledValue !== undefined
-  const selectedPatient = isControlledValue ? controlledValue : internalSelectedPatient
-
-  const [pendingSelection, setPendingSelection] = useState<PatientRecord | null>(selectedPatient)
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  const [pendingSelection, setPendingSelection] = useState<PatientRecord | null>(null)
   const [hasSearched, setHasSearched] = useState(false)
   const [searchErrors, setSearchErrors] = useState<PatientSearchErrors>({})
   const [searchParams, setSearchParams] = useState<PatientSearchParams>(() => {
@@ -66,6 +58,23 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
       lastName: '',
     }
   })
+
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    if (isOpen) {
+      const trimmedDoc = initialDocumentNumber?.trim() ?? ''
+      if (trimmedDoc) {
+        setSearchParams({
+          searchBy: PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
+          documentNumber: trimmedDoc,
+          firstName: '',
+          lastName: '',
+        })
+      }
+      setSearchErrors({})
+      setPendingSelection(null)
+    }
+  }
 
   const searchRequest = useRequest<PatientRecord[], PatientSearchParams>(
     async (params, signal) => {
@@ -127,25 +136,9 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     [pendingSelection],
   )
 
-  const displayValue = useMemo(
-    () => (selectedPatient ? formatSelectedLabel(selectedPatient) : ''),
-    [selectedPatient, formatSelectedLabel],
-  )
-
   const handleOpen = useCallback(() => {
-    const trimmedDoc = initialDocumentNumber?.trim() ?? ''
-    if (trimmedDoc) {
-      setSearchParams({
-        searchBy: PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
-        documentNumber: trimmedDoc,
-        firstName: '',
-        lastName: '',
-      })
-    }
-    setSearchErrors({})
-    setPendingSelection(selectedPatient)
     setIsOpen(true)
-  }, [initialDocumentNumber, selectedPatient, setIsOpen])
+  }, [setIsOpen])
 
   const handleClose = useCallback(() => {
     setPendingSelection(null)
@@ -199,10 +192,6 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
   const handleConfirm = useCallback(() => {
     if (!pendingSelection) return
 
-    if (!isControlledValue) {
-      setInternalSelectedPatient(pendingSelection)
-    }
-
     onSelect?.(pendingSelection)
 
     if (closeOnSelect) {
@@ -210,24 +199,14 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
       setSearchErrors({})
       setIsOpen(false)
     }
-  }, [closeOnSelect, isControlledValue, onSelect, pendingSelection, setIsOpen])
-
-  const handleClear = useCallback(() => {
-    if (!isControlledValue) {
-      setInternalSelectedPatient(null)
-    }
-    setPendingSelection(null)
-    onClear?.()
-  }, [isControlledValue, onClear])
+  }, [closeOnSelect, onSelect, pendingSelection, setIsOpen])
 
   return {
     isOpen,
     useMock,
     isCustomSearch: Boolean(onSearch),
     columns,
-    selectedPatient,
     pendingSelection,
-    displayValue,
     patients,
     selectedRowKeys,
     hasSearched,
@@ -243,6 +222,5 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     handleSearch,
     handleSelectionChange,
     handleConfirm,
-    handleClear,
   }
 }

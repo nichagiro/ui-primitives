@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DocumentCollector } from '../components/features/DocumentCollector'
+import { Button } from '../components/ui/Button'
 import { Toaster } from '../components/ui/Toast'
 
 const meta: Meta<typeof DocumentCollector> = {
@@ -18,6 +20,7 @@ const meta: Meta<typeof DocumentCollector> = {
     scope: { control: 'select', options: ['historical', 'current'] },
     useMock: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    hideTrigger: { control: 'boolean' },
     triggerLabel: { control: 'text' },
     title: { control: 'text' },
   },
@@ -68,5 +71,26 @@ export const WithSpecificAdmission: Story = {
     medicalRecordId: '37579141',
     admissionId: '458912',
     triggerLabel: 'Digitalizar Documentos (Ingreso 458912)',
+  },
+}
+
+export const ControlledWithoutTrigger: Story = {
+  render: () => {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button type="button" colorScheme="primary" size="sm" onClick={() => setOpen(true)}>
+          Abrir recolector desde acción externa
+        </Button>
+        <DocumentCollector
+          hideTrigger
+          open={open}
+          onOpenChange={setOpen}
+          useMock
+          medicalRecordId="37579141"
+          admissionId="0"
+        />
+      </>
+    )
   },
 }

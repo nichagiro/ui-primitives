@@ -295,4 +295,41 @@ describe('DocumentCollector', () => {
     expect(screen.getByText('No se encontraron documentos configurados')).toBeInTheDocument()
     expect(screen.getByText('0 documentos')).toBeInTheDocument()
   })
+
+  it('hides trigger button when hideTrigger is true and opens modal via controlled open prop', async () => {
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+
+    const { rerender } = render(
+      <DocumentCollector
+        hideTrigger
+        open={false}
+        onOpenChange={onOpenChange}
+        useMock
+        medicalRecordId="37579141"
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Digitalizar Documentos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    rerender(
+      <DocumentCollector
+        hideTrigger
+        open={true}
+        onOpenChange={onOpenChange}
+        useMock
+        medicalRecordId="37579141"
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Digitalizar Documentos' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('Póliza SOAT vigente y reporte de accidente')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: /Cerrar/i }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
 })
