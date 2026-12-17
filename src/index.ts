@@ -21,7 +21,7 @@ export type { AlertProps, AlertVariant } from './components/ui/Alert'
 export { Chip } from './components/ui/Chip'
 export type { ChipProps, ChipVariant, ChipSize } from './components/ui/Chip'
 export { Modal } from './components/ui/Modal'
-export type { ModalProps, ModalSize } from './components/ui/Modal'
+export type { ModalProps, ModalSize, ModalVariant } from './components/ui/Modal'
 export { DataTable } from './components/ui/DataTable'
 export type { DataTableProps, Column, SortDirection, SelectionMode, Density, HeaderVariant, ColumnEditor, CellValue, CellEditPayload, EditTrigger } from './components/ui/DataTable'
 export { Pagination } from './components/ui/Pagination'
@@ -37,5 +37,22 @@ export type { ToasterProps, ToastAction, ToastOptions, ToastEntry } from './comp
 
 export { DocumentCollector } from './components/features/DocumentCollector'
 export type { DocumentCollectorProps } from './components/features/DocumentCollector'
+export {
+  BuscarPaciente,
+  PATIENT_SEARCH_BY,
+  DEFAULT_PATIENT_COLUMNS,
+  formatPatientLabel,
+  getPatientFullName,
+} from './components/features/BuscarPaciente'
+export type {
+  BuscarPacienteInputProps,
+  BuscarPacienteProps,
+  BuscarPacienteTriggerContext,
+  BuscarPacienteTriggerMode,
+  PatientRecord,
+  PatientSearchBy,
+  PatientSearchErrors,
+  PatientSearchParams,
+} from './components/features/BuscarPaciente'
 
 export type { ColorScheme } from './types'

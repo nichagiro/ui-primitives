@@ -1,5 +1,6 @@
 import { cn } from '../../../lib/cn'
-import type { ModalSize } from './types'
+import type { ColorScheme } from '../../../types'
+import type { ModalSize, ModalVariant } from './types'
 
 const sizeStyles: Record<ModalSize, string> = {
   sm: 'max-w-sm',
@@ -9,18 +10,47 @@ const sizeStyles: Record<ModalSize, string> = {
   full: 'max-w-[calc(100vw-2rem)]',
 }
 
-const modalBaseClass = 'flex fixed m-auto inset-0 max-h-[85vh] w-full flex-col rounded-xl border border-border bg-card shadow-2xl'
+const headerSolidStyles: Record<ColorScheme, string> = {
+  primary: 'bg-primary text-primary-foreground',
+  secondary: 'bg-secondary text-secondary-foreground',
+  success: 'bg-success text-success-foreground',
+  warning: 'bg-warning text-warning-foreground',
+  danger: 'bg-danger text-danger-foreground',
+  info: 'bg-info text-info-foreground',
+}
+
+const headerSoftStyles: Record<ColorScheme, string> = {
+  primary: 'bg-primary/10 text-primary',
+  secondary: 'bg-secondary/20 text-secondary-foreground',
+  success: 'bg-success/10 text-success',
+  warning: 'bg-warning/10 text-warning',
+  danger: 'bg-danger/10 text-danger',
+  info: 'bg-info/10 text-info',
+}
+
+const modalBaseClass = 'flex fixed m-auto inset-0 max-h-[85vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl'
 const modalBackdropClass = 'p-0 backdrop:bg-overlay/50 backdrop:backdrop-blur-sm'
+const headerBaseClass = 'flex shrink-0 items-center justify-between px-6 py-4'
+const closeButtonBaseClass = 'rounded-lg p-1.5 transition-colors'
 
 export function modalClass(size: ModalSize, className?: string) {
   return cn(modalBaseClass, modalBackdropClass, sizeStyles[size], className)
 }
 
-export const modalHeaderClass = 'flex items-center justify-between border-b border-border px-6 py-4'
-export const modalTitleClass = 'text-base font-semibold text-foreground'
-export const modalCloseButtonClass = 'rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
+export function modalHeaderClass(colorScheme?: ColorScheme, variant: ModalVariant = 'solid') {
+  if (!colorScheme) return cn(headerBaseClass, 'border-b border-border text-foreground')
+  if (variant === 'soft') return cn(headerBaseClass, 'border-b border-border', headerSoftStyles[colorScheme])
+  return cn(headerBaseClass, headerSolidStyles[colorScheme])
+}
+
+export function modalCloseButtonClass(colorScheme?: ColorScheme) {
+  if (!colorScheme) return cn(closeButtonBaseClass, 'text-muted-foreground hover:bg-muted hover:text-foreground')
+  return cn(closeButtonBaseClass, 'text-current opacity-80 hover:opacity-100 hover:bg-current/15')
+}
+
+export const modalTitleClass = 'text-base font-semibold'
 export const modalBodyClass = 'overflow-y-auto px-6 py-4 text-sm leading-relaxed text-foreground'
-export const modalFooterClass = 'flex items-center justify-end gap-3 px-6 pb-4 pt-0'
+export const modalFooterClass = 'flex shrink-0 items-center justify-end gap-3 px-6 pb-4 pt-0'
 
 const STYLE_ID = 'rhf-modal-styles'
 

@@ -4,7 +4,6 @@ import { Input } from '../../form/Input'
 import { RadioGroup } from '../../form/RadioGroup'
 import { Button } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
-import { filterActionsRowClass, filterInputsGridClass } from './styles'
 import type { DocumentFilters, DocumentScope } from './types'
 
 type GeneralInfoPanelProps = {
@@ -36,7 +35,7 @@ export function GeneralInfoPanel({
 
   return (
     <Panel title="Información General" colorScheme="primary" variant="soft">
-      <div className={filterInputsGridClass}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Input
           label="N° Registro"
           placeholder="Ej. 1024"
@@ -60,7 +59,7 @@ export function GeneralInfoPanel({
         />
       </div>
 
-      <div className={filterActionsRowClass}>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <RadioGroup
           name="document-collector-scope"
           label="Documentos Recolectados"

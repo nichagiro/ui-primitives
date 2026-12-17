@@ -3,11 +3,11 @@ import { useForm } from 'react-hook-form'
 import { DevTool } from '@hookform/devtools'
 import { Button } from './components/ui/Button'
 import { Toaster } from './components/ui/Toast'
-import { DocumentCollector } from './components/features/DocumentCollector'
 import { paises, users, type User } from './demo/mockData'
 import { FormTab, type FormValues } from './demo/FormTab'
 import { UITab } from './demo/UITab'
 import { TablesTab } from './demo/TablesTab'
+import { FeaturesTab } from './demo/FeaturesTab'
 
 function App() {
   const { register, control, setValue, handleSubmit, formState: { errors }, reset } = useForm<FormValues>({
@@ -82,22 +82,7 @@ function App() {
         />
       )}
 
-      {tab === 'features' && (
-        <section className="space-y-6">
-          <h2 className="text-lg font-semibold text-foreground">Componentes de Lógica Extendida</h2>
-          <div className="flex flex-wrap items-center gap-4">
-            <DocumentCollector
-              medicalRecordId="37579141"
-              admissionId="0"
-              buttonProps={{ size: "sm" }}
-            />
-            <DocumentCollector
-              triggerLabel="Adjuntar sin filtros iniciales"
-              buttonProps={{ variant: 'soft', colorScheme: 'primary', size: 'sm' }}
-            />
-          </div>
-        </section>
-      )}
+      {tab === 'features' && <FeaturesTab />}
 
       <Toaster />
       <DevTool control={control} />

@@ -21,6 +21,8 @@ export type FetcherOptions<TBody = unknown> = {
   headers?: HeadersInit
   signal?: AbortSignal
   credentials?: RequestCredentials
+  /** Desenvuelve automáticamente respuestas `{ success, data, error }` (default: true) */
+  unwrap?: boolean
 }
 
 export class ApiRequestError extends Error {

@@ -6,15 +6,6 @@ import { Modal } from '../../ui/Modal'
 import { DocumentFormPanel } from './DocumentFormPanel'
 import { DocumentsTablePanel } from './DocumentsTablePanel'
 import { GeneralInfoPanel } from './GeneralInfoPanel'
-import {
-  formColumnClass,
-  modalContentClass,
-  modalDialogClass,
-  splitGridClass,
-  tableColumnClass,
-  topBarClass,
-  topBarMetaClass,
-} from './styles'
 import type { DocumentCollectorProps } from './types'
 import { useDocumentCollector } from './useDocumentCollector'
 
@@ -48,13 +39,14 @@ export function DocumentCollector(props: DocumentCollectorProps) {
 
       <Modal
         open={state.isOpen}
+        colorScheme='primary'
         onClose={state.handleClose}
         title={title}
         size="full"
-        className={modalDialogClass}
+        className="w-[min(72rem,calc(100vw-2rem))]!"
       >
-        <div className={modalContentClass}>
-          <div className={topBarClass}>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Button
               type="button"
               size="sm"
@@ -64,7 +56,7 @@ export function DocumentCollector(props: DocumentCollectorProps) {
               Nuevo
             </Button>
 
-            <div className={topBarMetaClass}>
+            <div className="flex flex-wrap items-center gap-2">
               <Chip variant="default" size="sm">
                 {state.totalCount} {state.totalCount === 1 ? 'documento' : 'documentos'}
               </Chip>
@@ -90,8 +82,8 @@ export function DocumentCollector(props: DocumentCollectorProps) {
             onSearch={state.handleSearch}
           />
 
-          <div className={splitGridClass}>
-            <div className={tableColumnClass}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <DocumentsTablePanel
                 documents={state.documents}
                 loading={state.loadingDocuments}
@@ -101,7 +93,7 @@ export function DocumentCollector(props: DocumentCollectorProps) {
               />
             </div>
 
-            <div className={formColumnClass}>
+            <div className="lg:col-span-5">
               <DocumentFormPanel
                 documentTypes={state.documentTypes}
                 loadingTypes={state.loadingTypes}

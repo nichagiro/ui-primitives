@@ -55,20 +55,73 @@ describe('DocumentCollector', () => {
     expect(screen.getByText('0 documentos')).toBeInTheDocument()
   })
 
-  it('switches scope between Históricos and Actuales and re-queries', async () => {
+  it('switches scope between Históricos and Actuales filtering internally without re-calling the API', async () => {
     const user = userEvent.setup()
-    render(<DocumentCollector defaultOpen useMock medicalRecordId="37579141" />)
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('tiposdocumentoscita')) {
+        return new Response(JSON.stringify([]), { status: 200 })
+      }
+      if (url.includes('/digitalization/procedures')) {
+        return new Response(
+          JSON.stringify({ success: true, data: { totalCount: 0, procedures: [] }, error: null }),
+          { status: 200 },
+        )
+      }
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            totalCount: 2,
+            documents: [
+              {
+                id: 1,
+                medicalRecordId: 37579141,
+                admissionId: 458912,
+                description: 'Documento actual',
+                documentType: { id: 1, name: 'SOAT' },
+                file: { name: 'actual.pdf', extension: '.pdf', sizeKb: 120, url: '', isScanned: false },
+                registeredAt: '2026-12-10T09:30:00',
+                belongsToPatient: true,
+              },
+              {
+                id: 2,
+                medicalRecordId: 37579141,
+                admissionId: 412005,
+                description: 'Documento histórico',
+                documentType: { id: 2, name: 'EPS' },
+                file: { name: 'hist.pdf', extension: '.pdf', sizeKb: 100, url: '', isScanned: false },
+                registeredAt: '2026-11-20T09:30:00',
+                belongsToPatient: false,
+              },
+            ],
+          },
+          error: null,
+        }),
+        { status: 200 },
+      )
+    })
+
+    render(<DocumentCollector defaultOpen useMock={false} medicalRecordId="37579141" />)
 
     await waitFor(() => {
-      expect(screen.getByText('Autorización procedimiento ambulatorio')).toBeInTheDocument()
+      expect(screen.getByText('Documento histórico')).toBeInTheDocument()
     })
+    expect(screen.getByText('2 documentos')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
 
     await user.click(screen.getByRole('radio', { name: 'Actuales' }))
 
-    await waitFor(() => {
-      expect(screen.queryByText('Autorización procedimiento ambulatorio')).not.toBeInTheDocument()
-    })
+    expect(screen.queryByText('Documento histórico')).not.toBeInTheDocument()
+    expect(screen.getByText('Documento actual')).toBeInTheDocument()
+    expect(screen.getByText('1 documento')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+
+    await user.click(screen.getByRole('radio', { name: 'Históricos' }))
+
+    expect(screen.getByText('Documento histórico')).toBeInTheDocument()
     expect(screen.getByText('2 documentos')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('validates form fields, rejects disallowed extensions, and adds a valid document', async () => {

@@ -4,9 +4,10 @@ import { toast } from '../components/ui/Toast/toast-store'
 import { Alert } from '../components/ui/Alert'
 import { Chip } from '../components/ui/Chip'
 import { Panel } from '../components/ui/Panel'
-import { Modal } from '../components/ui/Modal'
+import { Modal, type ModalVariant } from '../components/ui/Modal'
 import { Select } from '../components/form/Select'
 import { Tabs } from '../components/ui/Tabs'
+import type { ColorScheme } from '../types'
 import { paises, type User } from './mockData'
 
 type UITabProps = {
@@ -20,6 +21,7 @@ type UITabProps = {
 export function UITab({ users, selectedUser, modalOpen, onSelectedUserChange, onModalOpenChange }: UITabProps) {
   const [btnLoading, setBtnLoading] = useState(false)
   const [chips, setChips] = useState(['React', 'Tailwind', 'TypeScript'])
+  const [modalHeader, setModalHeader] = useState<{ colorScheme?: ColorScheme; variant?: ModalVariant }>({})
 
   const userActions = useMemo(() => {
     if (!selectedUser) return 0
@@ -259,16 +261,32 @@ export function UITab({ users, selectedUser, modalOpen, onSelectedUserChange, on
 
       <section>
         <h2 className="mb-4 text-lg font-semibold text-foreground">Modal</h2>
-        <Button onClick={() => { onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
-          Ver detalles de usuario
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={() => { setModalHeader({}); onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
+            Ver detalles de usuario
+          </Button>
+          <Button colorScheme="primary" onClick={() => { setModalHeader({ colorScheme: 'primary', variant: 'solid' }); onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
+            Header Primary (solid)
+          </Button>
+          <Button colorScheme="primary" variant="soft" onClick={() => { setModalHeader({ colorScheme: 'primary', variant: 'soft' }); onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
+            Header Primary (soft)
+          </Button>
+          <Button colorScheme="success" onClick={() => { setModalHeader({ colorScheme: 'success', variant: 'solid' }); onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
+            Header Success
+          </Button>
+          <Button colorScheme="danger" onClick={() => { setModalHeader({ colorScheme: 'danger', variant: 'solid' }); onSelectedUserChange(users[0]); onModalOpenChange(true) }}>
+            Header Danger
+          </Button>
+        </div>
         <Modal
           open={modalOpen}
-          onClose={() => { onModalOpenChange(false); onSelectedUserChange(null) }}
+          onClose={() => { onModalOpenChange(false); onSelectedUserChange(null); setModalHeader({}) }}
           title={'Detalles del usuario'}
           size="lg"
+          colorScheme={modalHeader.colorScheme}
+          variant={modalHeader.variant}
           footer={
-            <Button variant="soft" colorScheme="danger" onClick={() => { onModalOpenChange(false); onSelectedUserChange(null) }}>
+            <Button variant="soft" colorScheme="danger" onClick={() => { onModalOpenChange(false); onSelectedUserChange(null); setModalHeader({}) }}>
               Guardar
             </Button>
           }

@@ -128,7 +128,9 @@ export const MOCK_DOCUMENTS: ClinicalDocument[] = [
   },
 ]
 
-export function createMockDocumentsResponse(filters: DocumentFilters): ApiResponse<DocumentsData> {
+export function createMockDocumentsResponse(
+  filters: Pick<DocumentFilters, 'registrationNumber' | 'admissionId' | 'medicalRecordId'>,
+): ApiResponse<DocumentsData> {
   const hc = filters.medicalRecordId.trim()
   const admission = filters.admissionId.trim()
 
@@ -137,9 +139,6 @@ export function createMockDocumentsResponse(filters: DocumentFilters): ApiRespon
       return false
     }
     if (admission && admission !== '0' && String(doc.admissionId ?? '') !== admission) {
-      return false
-    }
-    if (filters.scope === 'current' && !doc.belongsToPatient) {
       return false
     }
     return true

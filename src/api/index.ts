@@ -1,4 +1,4 @@
-export { fetcher, unwrapApiResponse } from './fetcher'
+export { fetcher, isApiResponse, unwrapApiResponse } from './fetcher'
 export { ApiRequestError } from './types'
 export type {
   ApiError,

@@ -11,7 +11,18 @@ import {
 import { useModal } from './useModal'
 import type { ModalProps } from './types'
 
-export function Modal({ open, onClose, title, children, footer, size = 'md', persistent = false, className }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  size = 'md',
+  colorScheme,
+  variant = 'solid',
+  persistent = false,
+  className,
+}: ModalProps) {
   const dialogRef = useModal({ open, onClose, persistent })
 
   if (!open) return null
@@ -23,12 +34,12 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', per
       className={modalClass(size, className)}
     >
       {title && (
-        <div className={modalHeaderClass}>
+        <div className={modalHeaderClass(colorScheme, variant)}>
           <h2 className={modalTitleClass}>{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className={modalCloseButtonClass}
+            className={modalCloseButtonClass(colorScheme)}
             aria-label="Cerrar"
           >
             <CloseIcon className="h-5 w-5" />

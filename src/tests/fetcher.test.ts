@@ -83,6 +83,58 @@ describe('fetcher', () => {
       code: 'DOC-404',
     })
   })
+
+  it('automatically unwraps ApiResponse payloads by default', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: [{ numero: 37579141 }],
+          error: null,
+        }),
+        { status: 200 },
+      ),
+    )
+
+    const result = await fetcher<{ numero: number }[]>('https://api.example.com/patients')
+    expect(result).toEqual([{ numero: 37579141 }])
+  })
+
+  it('throws ApiRequestError when HTTP 200 returns ApiResponse with success=false', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          success: false,
+          data: null,
+          error: { code: 'PAT-400', description: 'Parámetro inválido', type: 2 },
+        }),
+        { status: 200 },
+      ),
+    )
+
+    await expect(fetcher('https://api.example.com/patients')).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Parámetro inválido',
+      status: 200,
+      code: 'PAT-400',
+    })
+  })
+
+  it('preserves raw ApiResponse envelope when unwrap=false', async () => {
+    const envelope: ApiResponse<{ total: number }> = {
+      success: true,
+      data: { total: 5 },
+      error: null,
+    }
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(envelope), { status: 200 }),
+    )
+
+    const result = await fetcher<ApiResponse<{ total: number }>>('https://api.example.com/summary', {
+      unwrap: false,
+    })
+    expect(result).toEqual(envelope)
+  })
 })
 
 describe('unwrapApiResponse', () => {

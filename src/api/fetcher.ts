@@ -16,7 +16,16 @@ function buildUrl(url: string, params?: Record<string, QueryParamValue>): string
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Determina si un payload sigue el estándar `{ success, data, error }`.
+ */
+export function isApiResponse<T = unknown>(value: unknown): value is ApiResponse<T> {
+  if (!isRecord(value)) return false
+  if (typeof value.success !== 'boolean') return false
+  return 'data' in value || 'error' in value
 }
 
 function extractErrorDetails(payload: unknown): { message?: string; code?: string; apiError?: ApiError } {
@@ -45,7 +54,7 @@ export async function fetcher<TResponse, TBody = unknown>(
   url: string,
   options: FetcherOptions<TBody> = {},
 ): Promise<TResponse> {
-  const { method = 'GET', params, body, headers: customHeaders, signal, credentials } = options
+  const { method = 'GET', params, body, headers: customHeaders, signal, credentials, unwrap = true } = options
   const targetUrl = buildUrl(url, params)
 
   const headers = new Headers(customHeaders)
@@ -107,6 +116,10 @@ export async function fetcher<TResponse, TBody = unknown>(
     )
   }
 
+  if (unwrap && isApiResponse<TResponse>(parsed)) {
+    return unwrapApiResponse(parsed, response.status)
+  }
+
   return parsed as TResponse
 }
 
@@ -114,7 +127,7 @@ export async function fetcher<TResponse, TBody = unknown>(
  * Desenvuelve el estándar `{ success, data, error }` de las APIs nuevas.
  * Lanza `ApiRequestError` cuando `success` es `false`.
  */
-export function unwrapApiResponse<T>(response: ApiResponse<T>): T {
+export function unwrapApiResponse<T>(response: ApiResponse<T>, status?: number): T {
   if (response.success) {
     return response.data
   }
@@ -122,6 +135,7 @@ export function unwrapApiResponse<T>(response: ApiResponse<T>): T {
   throw new ApiRequestError(
     response.error?.description || 'Error en la respuesta del servicio',
     {
+      status,
       code: response.error?.code,
       apiError: response.error,
     },

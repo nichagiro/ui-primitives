@@ -7,7 +7,6 @@ import { Button } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
 import { Tabs } from '../../ui/Tabs'
 import { formatAllowedFormatsLabel } from './helpers'
-import { allowedExtensionsClass, formFieldsStackClass, formSubmitRowClass } from './styles'
 import type { DocumentFormErrors, DocumentMode, Procedure, TipoDocumento } from './types'
 
 type DocumentFormPanelProps = {
@@ -57,7 +56,7 @@ export function DocumentFormPanel({
 }: DocumentFormPanelProps) {
   return (
     <Panel title="Información del Documento" colorScheme="primary" variant="soft">
-      <div className={formFieldsStackClass}>
+      <div className="space-y-4">
         <Select
           key={`doc-type-${formResetKey}`}
           label="Tipo Documento"
@@ -128,7 +127,7 @@ export function DocumentFormPanel({
                     onFilesChange={onFilesChange}
                     error={formErrors.file}
                   />
-                  <p className={allowedExtensionsClass}>
+                  <p className="text-xs font-medium text-danger">
                     Formatos Permitidos: {formatAllowedFormatsLabel(allowedFormats)}
                   </p>
                 </div>
@@ -137,7 +136,7 @@ export function DocumentFormPanel({
           ]}
         />
 
-        <div className={formSubmitRowClass}>
+        <div className="flex justify-end pt-1">
           <Button
             type="button"
             colorScheme="danger"

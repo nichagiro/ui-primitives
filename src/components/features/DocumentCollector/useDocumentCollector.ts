@@ -76,7 +76,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
   const [formErrors, setFormErrors] = useState<DocumentFormErrors>({})
   const [formResetKey, setFormResetKey] = useState(0)
   const [deletingId, setDeletingId] = useState<number | null>(null)
-  const [hasQueried, setHasQueried] = useState(false)
 
   const documentTypesUrl = endpoints?.documentTypesUrl ?? DEFAULT_DOCUMENT_TYPES_URL
   const proceduresUrl = endpoints?.proceduresUrl ?? DEFAULT_PROCEDURES_URL
@@ -94,12 +93,14 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     { initialData: { totalCount: 0, procedures: [] } },
   )
 
-  const documentsRequest = useRequest<DocumentsData, DocumentFilters>(
+  const documentsRequest = useRequest<
+    DocumentsData,
+    Pick<DocumentFilters, 'registrationNumber' | 'admissionId' | 'medicalRecordId'>
+  >(
     async (queryFilters, signal) => fetchDocuments({ url: documentsUrl, filters: queryFilters, useMock, signal }),
     {
       initialData: { totalCount: 0, documents: [] },
       onSuccess: (result) => {
-        setHasQueried(true)
         onDocumentsLoaded?.(result)
       },
     },
@@ -166,16 +167,15 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
       void executeLoadProcedures(undefined)
     }
 
-    const initialFilters: DocumentFilters = {
+    const initialQueryFilters = {
       registrationNumber: normalizeFilterValue(registrationNumber),
       admissionId: normalizeFilterValue(admissionId),
       medicalRecordId: normalizeFilterValue(medicalRecordId),
-      scope: initialScope,
     }
 
-    if (!initialAutoQueriedRef.current && hasFilterValues(initialFilters)) {
+    if (!initialAutoQueriedRef.current && hasFilterValues(initialQueryFilters)) {
       initialAutoQueriedRef.current = true
-      void executeQueryDocs(initialFilters)
+      void executeQueryDocs(initialQueryFilters)
     }
   }, [
     isOpen,
@@ -183,7 +183,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     registrationNumber,
     admissionId,
     medicalRecordId,
-    initialScope,
     executeLoadTypes,
     executeLoadProcedures,
     executeQueryDocs,
@@ -211,7 +210,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
       scope: 'historical',
     })
     setActiveTab('attach')
-    setHasQueried(false)
     resetForm()
     resetDocuments()
     resetUpload()
@@ -233,20 +231,17 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     [],
   )
 
-  const handleScopeChange = useCallback(
-    (nextScope: DocumentScope) => {
-      const nextFilters: DocumentFilters = { ...filters, scope: nextScope }
-      setFilters(nextFilters)
-      if (hasFilterValues(nextFilters) || hasQueried) {
-        void executeQueryDocs(nextFilters)
-      }
-    },
-    [filters, hasQueried, executeQueryDocs],
-  )
+  const handleScopeChange = useCallback((nextScope: DocumentScope) => {
+    setFilters((prev) => ({ ...prev, scope: nextScope }))
+  }, [])
 
   const handleSearch = useCallback(() => {
-    void executeQueryDocs(filters)
-  }, [executeQueryDocs, filters])
+    void executeQueryDocs({
+      registrationNumber: filters.registrationNumber,
+      admissionId: filters.admissionId,
+      medicalRecordId: filters.medicalRecordId,
+    })
+  }, [executeQueryDocs, filters.admissionId, filters.medicalRecordId, filters.registrationNumber])
 
   const handleFilesChange = useCallback(
     (nextFiles: File[]) => {
@@ -355,11 +350,18 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     [onDocumentDownload],
   )
 
-  const documents = useMemo(
-    () => documentsRequest.data?.documents ?? [],
-    [documentsRequest.data?.documents],
-  )
-  const totalCount = documentsRequest.data?.totalCount ?? documents.length
+  const documents = useMemo(() => {
+    const allDocuments = documentsRequest.data?.documents ?? []
+    if (filters.scope === 'current') {
+      return allDocuments.filter((doc) => doc.belongsToPatient)
+    }
+    return allDocuments
+  }, [documentsRequest.data?.documents, filters.scope])
+
+  const totalCount =
+    filters.scope === 'current'
+      ? documents.length
+      : (documentsRequest.data?.totalCount ?? documents.length)
 
   const activeError =
     documentsRequest.error?.message ||

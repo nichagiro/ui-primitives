@@ -72,15 +72,13 @@ export async function fetchProcedures({
     return unwrapApiResponse(createMockProceduresResponse())
   }
 
-  const response = await fetcher<ApiResponse<ProceduresData>>(url, {
+  return fetcher<ProceduresData>(url, {
     method: 'GET',
     params: {
       InvoiceId: invoiceId,
     },
     signal,
   })
-
-  return unwrapApiResponse(response)
 }
 
 export async function fetchDocuments({
@@ -90,7 +88,7 @@ export async function fetchDocuments({
   signal,
 }: {
   url: string
-  filters: DocumentFilters
+  filters: Pick<DocumentFilters, 'registrationNumber' | 'admissionId' | 'medicalRecordId'>
   useMock: boolean
   signal?: AbortSignal
 }): Promise<DocumentsData> {
@@ -99,18 +97,15 @@ export async function fetchDocuments({
     return unwrapApiResponse(createMockDocumentsResponse(filters))
   }
 
-  const response = await fetcher<ApiResponse<DocumentsData>>(url, {
+  return fetcher<DocumentsData>(url, {
     method: 'GET',
     params: {
       registrationNumber: filters.registrationNumber,
       admissionId: filters.admissionId,
       medicalRecordId: filters.medicalRecordId,
-      scope: filters.scope,
     },
     signal,
   })
-
-  return unwrapApiResponse(response)
 }
 
 export async function uploadDocument({
@@ -176,13 +171,11 @@ export async function uploadDocument({
   if (payload.procedureId) formData.append('procedureId', payload.procedureId)
   if (payload.file) formData.append('file', payload.file)
 
-  const response = await fetcher<ApiResponse<ClinicalDocument>, FormData>(url, {
+  return fetcher<ClinicalDocument, FormData>(url, {
     method: 'POST',
     body: formData,
     signal,
   })
-
-  return unwrapApiResponse(response)
 }
 
 export async function deleteDocument({
@@ -211,10 +204,8 @@ export async function deleteDocument({
     ? url.replace('{id}', String(documentId))
     : `${url.replace(/\/$/, '')}/${documentId}`
 
-  const response = await fetcher<ApiResponse<unknown>>(targetUrl, {
+  await fetcher<void>(targetUrl, {
     method: 'DELETE',
     signal,
   })
-
-  unwrapApiResponse(response)
 }

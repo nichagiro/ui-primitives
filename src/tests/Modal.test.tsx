@@ -95,4 +95,71 @@ describe('Modal', () => {
     screen.getByRole('dialog').click()
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it('renders neutral header by default without colorScheme', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="My Title">
+        Content
+      </Modal>,
+    )
+    const header = screen.getByText('My Title').parentElement!
+    expect(header.className).toContain('border-border')
+    expect(header.className).toContain('text-foreground')
+    expect(screen.getByRole('button', { name: 'Cerrar' }).className).toContain('text-muted-foreground')
+  })
+
+  it('applies primary solid header when colorScheme is primary', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="My Title" colorScheme="primary">
+        Content
+      </Modal>,
+    )
+    const header = screen.getByText('My Title').parentElement!
+    expect(header.className).toContain('bg-primary')
+    expect(header.className).toContain('text-primary-foreground')
+    expect(screen.getByRole('button', { name: 'Cerrar' }).className).toContain('text-current')
+  })
+
+  it('applies danger solid header when colorScheme is danger', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="Delete" colorScheme="danger">
+        Content
+      </Modal>,
+    )
+    const header = screen.getByText('Delete').parentElement!
+    expect(header.className).toContain('bg-danger')
+    expect(header.className).toContain('text-danger-foreground')
+  })
+
+  it('applies soft header when variant is soft', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="Soft Title" colorScheme="primary" variant="soft">
+        Content
+      </Modal>,
+    )
+    const header = screen.getByText('Soft Title').parentElement!
+    expect(header.className).toContain('bg-primary/10')
+    expect(header.className).toContain('text-primary')
+    expect(header.className).toContain('border-border')
+  })
+
+  it('uses secondary-foreground text on secondary soft header', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="Secondary Soft" colorScheme="secondary" variant="soft">
+        Content
+      </Modal>,
+    )
+    const header = screen.getByText('Secondary Soft').parentElement!
+    expect(header.className).toContain('bg-secondary/20')
+    expect(header.className).toContain('text-secondary-foreground')
+  })
+
+  it('keeps neutral dialog border regardless of colorScheme', () => {
+    render(
+      <Modal open={true} onClose={vi.fn()} title="Colored" colorScheme="success">
+        Content
+      </Modal>,
+    )
+    expect(screen.getByRole('dialog').className).toContain('border-border')
+  })
 })
