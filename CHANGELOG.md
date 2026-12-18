@@ -7,6 +7,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-18
+
+### Cambiado
+- `fetcher` (`src/api/fetcher.ts`): para rutas relativas (`/…`), antepone `http://coimbandev05` cuando se ejecuta en desarrollo local (`localhost`, `127.0.0.1`, `[::1]`) y `window.location.origin` en producción.
+
 ## [1.9.3] - 2026-12-18
 
 ### Corregido

@@ -3,6 +3,7 @@ import { ApiRequestError, fetcher, unwrapApiResponse, type ApiResponse } from '.
 
 describe('fetcher', () => {
   afterEach(() => {
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -136,15 +137,21 @@ describe('fetcher', () => {
     expect(result).toEqual(envelope)
   })
 
-  it('prepends window.location.origin automatically for relative URLs', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+  it('prepends http://coimbandev05 on localhost and window.location.origin in production for relative URLs', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       new Response(JSON.stringify([{ ok: true }]), { status: 200 }),
     )
 
     await fetcher('/api/v1/items', { params: { page: 1 } })
-
     expect(fetchMock).toHaveBeenCalledWith(
-      `${window.location.origin}/api/v1/items?page=1`,
+      'http://coimbandev05/api/v1/items?page=1',
+      expect.objectContaining({ method: 'GET' }),
+    )
+
+    vi.stubGlobal('location', new URL('https://siam.imbanaco.com.co'))
+    await fetcher('/api/v1/items', { params: { page: 2 } })
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://siam.imbanaco.com.co/api/v1/items?page=2',
       expect.objectContaining({ method: 'GET' }),
     )
   })

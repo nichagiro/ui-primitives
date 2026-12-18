@@ -272,7 +272,7 @@ describe('BuscarPaciente', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        `${window.location.origin}/WebApiSiamComunesAuth/api/buscarpacienteplus?identificacion=1144098211`,
+        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?identificacion=1144098211',
         expect.objectContaining({ method: 'GET' }),
       )
     })
@@ -286,7 +286,7 @@ describe('BuscarPaciente', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        `${window.location.origin}/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=Maria&apellidos=Gomez`,
+        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=Maria&apellidos=Gomez',
         expect.objectContaining({ method: 'GET' }),
       )
     })

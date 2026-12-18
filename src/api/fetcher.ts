@@ -1,14 +1,22 @@
 import { ApiRequestError, type ApiError, type ApiResponse, type FetcherOptions, type QueryParamValue } from './types'
 
+const DEV_ORIGIN = 'http://coimbandev05'
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+
 function resolveUrl(url: string): string {
-  if (
-    url.startsWith('/') &&
-    typeof window !== 'undefined' &&
-    window.location?.origin &&
-    window.location.origin !== 'null'
-  ) {
-    return `${window.location.origin}${url}`
+  if (!url.startsWith('/') || typeof window === 'undefined') {
+    return url
   }
+
+  const { hostname, origin } = window.location
+  if (LOCAL_HOSTNAMES.has(hostname)) {
+    return `${DEV_ORIGIN}${url}`
+  }
+
+  if (origin && origin !== 'null') {
+    return `${origin}${url}`
+  }
+
   return url
 }
 

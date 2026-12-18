@@ -334,7 +334,7 @@ describe('PendientesAdmision', () => {
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        `${window.location.origin}/api/v1/admissions/patients/10417614/pending`,
+        'http://coimbandev05/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })
