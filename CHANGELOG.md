@@ -5,7 +5,10 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.9.5] - 2026-12-18
+
+### Corregido
+- `BuscarPaciente`: ahora envía siempre `nombre`, `apellidos` e `identificacion`; los parámetros que no corresponden al criterio de búsqueda se envían vacíos.
 
 ## [1.9.4] - 2026-12-18
 

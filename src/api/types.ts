@@ -17,6 +17,7 @@ export type QueryParamValue = string | number | boolean | null | undefined
 export type FetcherOptions<TBody = unknown> = {
   method?: HttpMethod
   params?: Record<string, QueryParamValue>
+  includeEmptyQueryParams?: boolean
   body?: TBody
   headers?: HeadersInit
   signal?: AbortSignal

@@ -255,7 +255,7 @@ describe('BuscarPaciente', () => {
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
   })
 
-  it('calls real buscarpacienteplus API on current origin with identificacion or nombre/apellidos when useMock is false', async () => {
+  it('calls real buscarpacienteplus API with all three query params when useMock is false', async () => {
     const user = userEvent.setup()
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       new Response(JSON.stringify([MOCK_PATIENTS[2]]), {
@@ -272,7 +272,7 @@ describe('BuscarPaciente', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?identificacion=1144098211',
+        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=&apellidos=&identificacion=1144098211',
         expect.objectContaining({ method: 'GET' }),
       )
     })
@@ -286,7 +286,7 @@ describe('BuscarPaciente', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=Maria&apellidos=Gomez',
+        'http://coimbandev05/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=Maria&apellidos=Gomez&identificacion=',
         expect.objectContaining({ method: 'GET' }),
       )
     })

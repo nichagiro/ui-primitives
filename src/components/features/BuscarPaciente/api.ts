@@ -44,19 +44,17 @@ export async function fetchPatients({
     return filterMockPatients(params)
   }
 
-  const queryParams =
-    params.searchBy === PATIENT_SEARCH_BY.FULL_NAME
-      ? {
-          nombre: params.firstName.trim(),
-          apellidos: params.lastName.trim(),
-        }
-      : {
-          identificacion: params.documentNumber.trim(),
-        }
+  const queryParams = {
+    nombre: params.searchBy === PATIENT_SEARCH_BY.FULL_NAME ? params.firstName.trim() : '',
+    apellidos: params.searchBy === PATIENT_SEARCH_BY.FULL_NAME ? params.lastName.trim() : '',
+    identificacion:
+      params.searchBy === PATIENT_SEARCH_BY.DOCUMENT_NUMBER ? params.documentNumber.trim() : '',
+  }
 
   const patients = await fetcher<PatientRecord[]>(url, {
     method: 'GET',
     params: queryParams,
+    includeEmptyQueryParams: true,
     signal,
   })
 

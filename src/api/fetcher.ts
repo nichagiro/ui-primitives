@@ -20,13 +20,17 @@ function resolveUrl(url: string): string {
   return url
 }
 
-function buildUrl(url: string, params?: Record<string, QueryParamValue>): string {
+function buildUrl(
+  url: string,
+  params?: Record<string, QueryParamValue>,
+  includeEmptyQueryParams = false,
+): string {
   const targetUrl = resolveUrl(url)
   if (!params) return targetUrl
 
   const searchParams = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== '') {
+    if (value !== undefined && value !== null && (includeEmptyQueryParams || value !== '')) {
       searchParams.set(key, String(value))
     }
   }
@@ -75,8 +79,17 @@ export async function fetcher<TResponse, TBody = unknown>(
   url: string,
   options: FetcherOptions<TBody> = {},
 ): Promise<TResponse> {
-  const { method = 'GET', params, body, headers: customHeaders, signal, credentials, unwrap = true } = options
-  const targetUrl = buildUrl(url, params)
+  const {
+    method = 'GET',
+    params,
+    includeEmptyQueryParams,
+    body,
+    headers: customHeaders,
+    signal,
+    credentials,
+    unwrap = true,
+  } = options
+  const targetUrl = buildUrl(url, params, includeEmptyQueryParams)
 
   const headers = new Headers(customHeaders)
   let resolvedBody: BodyInit | undefined
