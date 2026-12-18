@@ -5,6 +5,7 @@ import { DocumentCollector } from '../components/features/DocumentCollector'
 
 describe('DocumentCollector', () => {
   afterEach(() => {
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
@@ -197,6 +198,7 @@ describe('DocumentCollector', () => {
     await waitFor(() => {
       expect(screen.getByText('Soporte SOAT nuevo')).toBeInTheDocument()
     })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText('4 documentos')).toBeInTheDocument()
     expect(onDocumentAdded).toHaveBeenCalledTimes(1)
   })
@@ -217,6 +219,7 @@ describe('DocumentCollector', () => {
     await waitFor(() => {
       expect(screen.queryByText('Cédula de ciudadanía ampliada al 150%')).not.toBeInTheDocument()
     })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText('2 documentos')).toBeInTheDocument()
   })
 
@@ -234,7 +237,7 @@ describe('DocumentCollector', () => {
 
       if (url.includes('/digitalization/procedures')) {
         expect(init?.method).toBe('GET')
-        expect(url).toBe('https://localhost:7079/api/v1/digitalization/procedures?InvoiceId=11636477')
+        expect(url).toBe(`${window.location.origin}/api/v1/digitalization/procedures?InvoiceId=11636477`)
         return new Response(
           JSON.stringify({
             success: true,
@@ -380,5 +383,40 @@ describe('DocumentCollector', () => {
     expect(screen.getByLabelText(/Descripción/i)).toHaveValue('')
     expect(screen.getByText('0 documentos')).toBeInTheDocument()
     expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
+  })
+
+  it('defaults useMock to true in development and false in production', async () => {
+    const user = userEvent.setup()
+
+    vi.stubEnv('NODE_ENV', 'development')
+    const { unmount } = render(<DocumentCollector />)
+    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
+    unmount()
+
+    vi.stubEnv('NODE_ENV', 'production')
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('tiposdocumentoscita')) {
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(
+        JSON.stringify({ success: true, data: { totalCount: 0, procedures: [] }, error: null }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      )
+    })
+
+    render(<DocumentCollector />)
+    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
+    expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalled()
+    })
   })
 })

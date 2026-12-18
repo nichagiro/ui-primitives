@@ -1,12 +1,12 @@
 import type { DocumentFilters } from './types'
 
-const API_BASE_URL = 'http://coimbandev05/Siam/APIs/citas.WebApi/api/v1'
+const CITAS_API_PATH = '/Siam/APIs/citas.WebApi/api/v1'
 
-export const DEFAULT_DOCUMENT_TYPES_URL = `${API_BASE_URL}/tiposdocumentoscita`
-export const DEFAULT_PROCEDURES_URL = 'https://localhost:7079/api/v1/digitalization/procedures'
-export const DEFAULT_DOCUMENTS_URL = `${API_BASE_URL}/documentos`
-export const DEFAULT_UPLOAD_URL = `${API_BASE_URL}/documentos`
-export const DEFAULT_DELETE_URL = `${API_BASE_URL}/documentos`
+export const DEFAULT_DOCUMENT_TYPES_URL = `${CITAS_API_PATH}/tiposdocumentoscita`
+export const DEFAULT_PROCEDURES_URL = '/api/v1/digitalization/procedures'
+export const DEFAULT_DOCUMENTS_URL = `${CITAS_API_PATH}/documentos`
+export const DEFAULT_UPLOAD_URL = `${CITAS_API_PATH}/documentos`
+export const DEFAULT_DELETE_URL = `${CITAS_API_PATH}/documentos`
 
 export const DEFAULT_ALLOWED_FORMATS = ['image/*', '.pdf']
 

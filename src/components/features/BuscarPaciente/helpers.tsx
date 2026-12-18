@@ -7,7 +7,7 @@ import {
   type PatientSearchParams,
 } from './types'
 
-export const DEFAULT_PATIENTS_SEARCH_URL = '/api/patients/finder'
+export const DEFAULT_PATIENTS_SEARCH_URL = '/WebApiSiamComunesAuth/api/buscarpacienteplus'
 
 export const SEARCH_BY_OPTIONS: SelectOption[] = [
   { value: PATIENT_SEARCH_BY.DOCUMENT_NUMBER, label: 'Número de documento' },
@@ -40,12 +40,17 @@ export function formatPatientLabel(patient: PatientRecord): string {
   return [docPrefix, fullName].filter(Boolean).join(' - ')
 }
 
+export const MIN_SEARCH_LENGTH = 3
+
 export function validateSearchParams(params: PatientSearchParams): PatientSearchErrors {
   const errors: PatientSearchErrors = {}
 
   if (params.searchBy === PATIENT_SEARCH_BY.DOCUMENT_NUMBER) {
-    if (!params.documentNumber.trim()) {
+    const documentNumber = params.documentNumber.trim()
+    if (!documentNumber) {
       errors.documentNumber = 'Digite el número de documento'
+    } else if (documentNumber.length < MIN_SEARCH_LENGTH) {
+      errors.documentNumber = `Mínimo ${MIN_SEARCH_LENGTH} caracteres`
     }
     return errors
   }
@@ -55,14 +60,14 @@ export function validateSearchParams(params: PatientSearchParams): PatientSearch
 
   if (!firstName) {
     errors.firstName = 'Digite el nombre'
-  } else if (firstName.length < 3) {
-    errors.firstName = 'Mínimo 3 letras'
+  } else if (firstName.length < MIN_SEARCH_LENGTH) {
+    errors.firstName = `Mínimo ${MIN_SEARCH_LENGTH} letras`
   }
 
   if (!lastName) {
     errors.lastName = 'Digite el apellido'
-  } else if (lastName.length < 3) {
-    errors.lastName = 'Mínimo 3 letras'
+  } else if (lastName.length < MIN_SEARCH_LENGTH) {
+    errors.lastName = `Mínimo ${MIN_SEARCH_LENGTH} letras`
   }
 
   return errors

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRequest } from '../../../hooks'
+import { getAppOrigin, isDevelopmentEnv } from '../../../lib/env'
 import { fetchPatients } from './api'
 import {
   DEFAULT_PATIENT_COLUMNS,
   DEFAULT_PATIENTS_SEARCH_URL,
+  MIN_SEARCH_LENGTH,
   hasSearchErrors,
   validateSearchParams,
 } from './helpers'
@@ -26,8 +28,8 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
-    endpoint = DEFAULT_PATIENTS_SEARCH_URL,
-    useMock = true,
+    endpoint = `${getAppOrigin()}${DEFAULT_PATIENTS_SEARCH_URL}`,
+    useMock = isDevelopmentEnv(),
     onSearch,
     columns = DEFAULT_PATIENT_COLUMNS,
   } = props
@@ -122,7 +124,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     lastMockRef.current = useMock
 
     const trimmedDoc = initialDocumentNumber?.trim() ?? ''
-    if (autoSubmit && !autoQueriedRef.current && trimmedDoc) {
+    if (autoSubmit && !autoQueriedRef.current && trimmedDoc.length >= MIN_SEARCH_LENGTH) {
       autoQueriedRef.current = true
       void executeSearch({
         searchBy: PATIENT_SEARCH_BY.DOCUMENT_NUMBER,

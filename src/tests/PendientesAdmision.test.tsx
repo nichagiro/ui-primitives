@@ -24,11 +24,12 @@ describe('PendientesAdmision', () => {
   })
 
   afterEach(() => {
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
   })
 
   it('renders trigger button with danger colorScheme by default and supports custom buttonProps', () => {
-    const { rerender } = render(<PendientesAdmision />)
+    const { rerender } = render(<PendientesAdmision useMock />)
     const defaultBtn = screen.getByRole('button', { name: 'Pendientes de Admisión' })
     expect(defaultBtn.className).toContain('bg-danger')
 
@@ -45,7 +46,7 @@ describe('PendientesAdmision', () => {
   it('opens modal, loads mock rows and displays children with ↳ without child selection indicator', async () => {
     const user = userEvent.setup()
 
-    render(<PendientesAdmision patientId={10417614} />)
+    render(<PendientesAdmision useMock patientId={10417614} />)
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
@@ -69,7 +70,7 @@ describe('PendientesAdmision', () => {
   it('highlights overdue appointments by default and supports custom isRowHighlighted', async () => {
     const user = userEvent.setup()
 
-    const { rerender } = render(<PendientesAdmision />)
+    const { rerender } = render(<PendientesAdmision useMock />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     const overdueRow = (await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).closest('tr')
@@ -85,6 +86,7 @@ describe('PendientesAdmision', () => {
 
     rerender(
       <PendientesAdmision
+        useMock
         isRowHighlighted={(item) => item.pendingType === 'Petición'}
       />,
     )
@@ -99,7 +101,7 @@ describe('PendientesAdmision', () => {
 
   it('filters rows using built-in DataTable search', async () => {
     const user = userEvent.setup()
-    render(<PendientesAdmision />)
+    render(<PendientesAdmision useMock />)
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')
@@ -119,7 +121,7 @@ describe('PendientesAdmision', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<PendientesAdmision onSelect={onSelect} />)
+    render(<PendientesAdmision useMock onSelect={onSelect} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     const confirmBtn = screen.getByRole('button', { name: 'Seleccionar pendientes' })
@@ -151,7 +153,7 @@ describe('PendientesAdmision', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<PendientesAdmision onSelect={onSelect} />)
+    render(<PendientesAdmision useMock onSelect={onSelect} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')
 
@@ -166,7 +168,7 @@ describe('PendientesAdmision', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<PendientesAdmision selection="single" onSelect={onSelect} />)
+    render(<PendientesAdmision useMock selection="single" onSelect={onSelect} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     const shoulderRow = (await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).closest('tr')!
@@ -235,7 +237,7 @@ describe('PendientesAdmision', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<PendientesAdmision onSelect={onSelect} />)
+    render(<PendientesAdmision useMock onSelect={onSelect} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     const shoulderRow = (await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).closest('tr')!
@@ -254,6 +256,7 @@ describe('PendientesAdmision', () => {
     const { rerender } = render(
       <PendientesAdmision
         hideTrigger
+        useMock
         open={false}
         onOpenChange={onOpenChange}
         patientId={10417614}
@@ -267,6 +270,7 @@ describe('PendientesAdmision', () => {
     rerender(
       <PendientesAdmision
         hideTrigger
+        useMock
         open={true}
         onOpenChange={onOpenChange}
         patientId={10417614}
@@ -307,5 +311,34 @@ describe('PendientesAdmision', () => {
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('defaults useMock to true in development and false in production', async () => {
+    const user = userEvent.setup()
+
+    vi.stubEnv('NODE_ENV', 'development')
+    const { unmount } = render(<PendientesAdmision patientId={10417614} />)
+    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
+    expect(await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).toBeInTheDocument()
+    unmount()
+
+    vi.stubEnv('NODE_ENV', 'production')
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ success: true, data: [], error: null }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    render(<PendientesAdmision patientId={10417614} />)
+    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
+    expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${window.location.origin}/api/v1/admissions/patients/10417614/pending`,
+        expect.objectContaining({ method: 'GET' }),
+      )
+    })
   })
 })

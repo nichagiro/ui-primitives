@@ -47,11 +47,11 @@ export async function fetchPatients({
   const queryParams =
     params.searchBy === PATIENT_SEARCH_BY.FULL_NAME
       ? {
-          firstName: params.firstName.trim(),
-          lastName: params.lastName.trim(),
+          nombre: params.firstName.trim(),
+          apellidos: params.lastName.trim(),
         }
       : {
-          documentNumber: params.documentNumber.trim(),
+          identificacion: params.documentNumber.trim(),
         }
 
   const patients = await fetcher<PatientRecord[]>(url, {

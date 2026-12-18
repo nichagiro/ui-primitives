@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BuscarPaciente,
   PATIENT_SEARCH_BY,
@@ -26,6 +26,11 @@ describe('BuscarPaciente', () => {
     setupDialogMocks()
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
   it('renders trigger button with danger colorScheme by default and supports custom buttonProps', () => {
     const { rerender } = render(<BuscarPaciente />)
     const defaultBtn = screen.getByRole('button', { name: 'Buscar Paciente' })
@@ -45,7 +50,7 @@ describe('BuscarPaciente', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<BuscarPaciente onSelect={onSelect} />)
+    render(<BuscarPaciente useMock onSelect={onSelect} />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     expect(screen.getByRole('dialog', { name: 'Búsqueda de Pacientes' })).toBeInTheDocument()
@@ -67,7 +72,7 @@ describe('BuscarPaciente', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('validates empty search fields and avoids calling onSearch', async () => {
+  it('validates empty and short (< 3 chars) search fields and avoids calling onSearch', async () => {
     const user = userEvent.setup()
     const onSearch = vi.fn().mockResolvedValue([])
 
@@ -78,11 +83,17 @@ describe('BuscarPaciente', () => {
 
     expect(screen.getByText('Digite el número de documento')).toBeInTheDocument()
     expect(onSearch).not.toHaveBeenCalled()
+
+    await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '12')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+
+    expect(screen.getByText('Mínimo 3 caracteres')).toBeInTheDocument()
+    expect(onSearch).not.toHaveBeenCalled()
   })
 
   it('switches to full name search, clears document errors and lists multiple matches', async () => {
     const user = userEvent.setup()
-    render(<BuscarPaciente />)
+    render(<BuscarPaciente useMock />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
@@ -108,7 +119,7 @@ describe('BuscarPaciente', () => {
 
   it('prefills initial documentNumber without auto-querying until user clicks Buscar', async () => {
     const user = userEvent.setup()
-    render(<BuscarPaciente documentNumber="458912" />)
+    render(<BuscarPaciente useMock documentNumber="458912" />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
 
@@ -119,9 +130,16 @@ describe('BuscarPaciente', () => {
     expect(await screen.findByText('Javier Enrique Restrepo Vargas')).toBeInTheDocument()
   })
 
-  it('auto-queries on open when autoSubmit is true and initial documentNumber is provided', async () => {
+  it('auto-queries on open when autoSubmit is true and initial documentNumber has at least 3 chars', async () => {
     const user = userEvent.setup()
-    render(<BuscarPaciente documentNumber="458912" autoSubmit />)
+    const onSearch = vi.fn().mockResolvedValue([])
+
+    const { unmount } = render(<BuscarPaciente documentNumber="45" autoSubmit onSearch={onSearch} />)
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    expect(onSearch).not.toHaveBeenCalled()
+    unmount()
+
+    render(<BuscarPaciente useMock documentNumber="458912" autoSubmit />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
 
@@ -154,7 +172,7 @@ describe('BuscarPaciente', () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
 
-    render(<BuscarPaciente documentNumber="1144098211" onSelect={onSelect} />)
+    render(<BuscarPaciente useMock documentNumber="1144098211" onSelect={onSelect} />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
@@ -173,6 +191,7 @@ describe('BuscarPaciente', () => {
     const { rerender } = render(
       <BuscarPaciente
         hideTrigger
+        useMock
         open={false}
         onOpenChange={onOpenChange}
         documentNumber="1144098211"
@@ -186,6 +205,7 @@ describe('BuscarPaciente', () => {
     rerender(
       <BuscarPaciente
         hideTrigger
+        useMock
         open={true}
         onOpenChange={onOpenChange}
         documentNumber="1144098211"
@@ -207,7 +227,7 @@ describe('BuscarPaciente', () => {
 
   it('resets search params, results and selection when modal closes', async () => {
     const user = userEvent.setup()
-    render(<BuscarPaciente />)
+    render(<BuscarPaciente useMock />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '1144098211')
@@ -220,5 +240,57 @@ describe('BuscarPaciente', () => {
 
     expect(screen.getByRole('textbox', { name: /Número de documento/i })).toHaveValue('')
     expect(screen.queryByText('María Fernanda Gómez Rojas')).not.toBeInTheDocument()
+  })
+
+  it('defaults useMock to true in development and false in production', async () => {
+    const user = userEvent.setup()
+
+    vi.stubEnv('NODE_ENV', 'development')
+    const { unmount } = render(<BuscarPaciente />)
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
+    unmount()
+
+    vi.stubEnv('NODE_ENV', 'production')
+    render(<BuscarPaciente />)
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
+  })
+
+  it('calls real buscarpacienteplus API on current origin with identificacion or nombre/apellidos when useMock is false', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify([MOCK_PATIENTS[2]]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+
+    render(<BuscarPaciente useMock={false} />)
+
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '1144098211')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${window.location.origin}/WebApiSiamComunesAuth/api/buscarpacienteplus?identificacion=1144098211`,
+        expect.objectContaining({ method: 'GET' }),
+      )
+    })
+    expect(await screen.findByText('María Fernanda Gómez Rojas')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: /Buscar por/i }))
+    await user.click(screen.getByRole('option', { name: 'Nombres y apellidos' }))
+    await user.type(screen.getByLabelText(/Nombre\(s\)/i), 'Maria')
+    await user.type(screen.getByLabelText(/Apellido\(s\)/i), 'Gomez')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${window.location.origin}/WebApiSiamComunesAuth/api/buscarpacienteplus?nombre=Maria&apellidos=Gomez`,
+        expect.objectContaining({ method: 'GET' }),
+      )
+    })
   })
 })

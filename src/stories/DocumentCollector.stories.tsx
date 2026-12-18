@@ -2,20 +2,11 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DocumentCollector } from '../components/features/DocumentCollector'
 import { Button } from '../components/ui/Button'
-import { Toaster } from '../components/ui/Toast'
 
 const meta: Meta<typeof DocumentCollector> = {
   title: 'Features/DocumentCollector',
   component: DocumentCollector,
   tags: ['autodocs'],
-  decorators: [
-    (Story) => (
-      <>
-        <Story />
-        <Toaster />
-      </>
-    ),
-  ],
   argTypes: {
     scope: { control: 'select', options: ['historical', 'current'] },
     useMock: { control: 'boolean' },

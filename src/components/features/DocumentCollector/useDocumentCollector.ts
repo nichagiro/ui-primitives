@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRequest } from '../../../hooks'
-import { toast } from '../../ui/Toast'
+import { getAppOrigin, isDevelopmentEnv } from '../../../lib/env'
 import {
   DEFAULT_ALLOWED_FORMATS,
   DEFAULT_DELETE_URL,
@@ -39,7 +39,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     open: controlledOpen,
     onOpenChange,
     endpoints,
-    useMock = true,
+    useMock = isDevelopmentEnv(),
     allowedFormats = DEFAULT_ALLOWED_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
     onDocumentsLoaded,
@@ -99,11 +99,12 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     }
   }
 
-  const documentTypesUrl = endpoints?.documentTypesUrl ?? DEFAULT_DOCUMENT_TYPES_URL
-  const proceduresUrl = endpoints?.proceduresUrl ?? DEFAULT_PROCEDURES_URL
-  const documentsUrl = endpoints?.documentsUrl ?? DEFAULT_DOCUMENTS_URL
-  const uploadUrl = endpoints?.uploadUrl ?? DEFAULT_UPLOAD_URL
-  const deleteUrl = endpoints?.deleteUrl ?? DEFAULT_DELETE_URL
+  const origin = getAppOrigin()
+  const documentTypesUrl = endpoints?.documentTypesUrl ?? `${origin}${DEFAULT_DOCUMENT_TYPES_URL}`
+  const proceduresUrl = endpoints?.proceduresUrl ?? `${origin}${DEFAULT_PROCEDURES_URL}`
+  const documentsUrl = endpoints?.documentsUrl ?? `${origin}${DEFAULT_DOCUMENTS_URL}`
+  const uploadUrl = endpoints?.uploadUrl ?? `${origin}${DEFAULT_UPLOAD_URL}`
+  const deleteUrl = endpoints?.deleteUrl ?? `${origin}${DEFAULT_DELETE_URL}`
 
   const documentTypesRequest = useRequest<TipoDocumento[], void>(
     async (_params, signal) => fetchDocumentTypes({ url: documentTypesUrl, useMock, signal }),
@@ -149,8 +150,11 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
       }),
   )
 
-  const deleteRequest = useRequest<void, number>(
-    async (docId, signal) => deleteDocument({ url: deleteUrl, documentId: docId, useMock, signal }),
+  const deleteRequest = useRequest<boolean, number>(
+    async (docId, signal) => {
+      await deleteDocument({ url: deleteUrl, documentId: docId, useMock, signal })
+      return true
+    },
   )
 
   const wasOpenRef = useRef(false)
@@ -325,7 +329,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
 
     resetForm()
     onDocumentAdded?.(created)
-    toast.success('Documento adicionado correctamente')
   }, [
     activeTab,
     allowedFormats,
@@ -342,10 +345,10 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
   const handleDeleteDocument = useCallback(
     async (doc: ClinicalDocument) => {
       setDeletingId(doc.id)
-      await deleteRequest.execute(doc.id)
+      const deleted = await deleteRequest.execute(doc.id)
       setDeletingId(null)
 
-      if (deleteRequest.error) return
+      if (!deleted) return
 
       documentsRequest.setData((prev) => {
         if (!prev) return prev
@@ -357,7 +360,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
       })
 
       onDocumentDeleted?.(doc)
-      toast.info('Documento eliminado')
     },
     [deleteRequest, documentsRequest, onDocumentDeleted],
   )

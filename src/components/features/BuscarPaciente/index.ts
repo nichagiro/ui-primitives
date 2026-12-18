@@ -1,5 +1,6 @@
 export { BuscarPaciente } from './BuscarPaciente'
 export {
+  DEFAULT_PATIENTS_SEARCH_URL,
   DEFAULT_PATIENT_COLUMNS,
   formatPatientLabel,
   getPatientFullName,

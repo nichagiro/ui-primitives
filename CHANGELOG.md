@@ -7,6 +7,14 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-18
+
+### Cambiado
+- `BuscarPaciente`, `DocumentCollector` y `PendientesAdmision`: el valor por defecto de `useMock` ahora es `true` solo en entorno de desarrollo (`process.env.NODE_ENV === 'development'`, preservado en el build de librería) y `false` en producción u otros entornos.
+- `BuscarPaciente`, `DocumentCollector` y `PendientesAdmision`: las URLs por defecto de las APIs ahora se resuelven siempre contra `window.location.origin` sin dominios hardcodeados.
+- `BuscarPaciente`: actualizado endpoint por defecto a `/WebApiSiamComunesAuth/api/buscarpacienteplus` con query params `identificacion`, `nombre` y `apellidos`, exigido mínimo de 3 caracteres en todos los filtros (incluido `documentNumber` y `autoSubmit`), y habilitada la búsqueda local en la tabla de resultados (`searchable={true}`).
+- `DocumentCollector`: eliminadas las notificaciones `toast` al adicionar o eliminar documentos; solo se muestra `<Alert variant="error">` interno cuando ocurre un error del servidor.
+
 ## [1.9.0] - 2026-12-18
 
 ### Añadido

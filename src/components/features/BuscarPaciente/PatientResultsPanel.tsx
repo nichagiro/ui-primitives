@@ -35,7 +35,7 @@ export function PatientResultsPanel({
         onSelectionChange={onSelectionChange}
         density="compact"
         loading={loading}
-        searchable={false}
+        searchable={true}
         emptyContent={
           hasSearched
             ? 'No se encontraron pacientes con los criterios ingresados'
