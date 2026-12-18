@@ -7,10 +7,15 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-18
+
 ### Añadido
-- `DataTable`: prop `isRowSelectable?: (row: T) => boolean` para excluir filas específicas de la selección (sin indicador visual ni interacción) manteniendo su apariencia normal.
-- `PendientesAdmision`: nuevo componente de lógica extendida en `src/components/features/PendientesAdmision/` para consultar y seleccionar pendientes de admisión por paciente (`GET /api/v1/admissions/patients/{id}/pending`), con filtros por texto y tipo de pendiente, filas hijas (`children`) visibles con prefijo `↳`, resaltado configurable (`isRowHighlighted`, por defecto citas vencidas), selección simple o múltiple y modo `useMock`.
-- `DocumentCollector`: nuevo componente de lógica extendida en `src/components/features/DocumentCollector/` para consultar, adjuntar, descargar y eliminar documentos clínicos con soporte de autoconsulta, procedimientos, formatos `image/*` y `.pdf`, y modo `useMock`.
+- `PendientesAdmision`: nuevo componente de lógica extendida en `src/components/features/PendientesAdmision/` para consultar y seleccionar pendientes de admisión por paciente (`GET /api/v1/admissions/patients/{id}/pending`), con búsqueda integrada en `DataTable`, filas hijas (`children`) visibles con prefijo `↳`, resaltado configurable (`isRowHighlighted`, por defecto citas vencidas), selección simple o múltiple, `hideTrigger`, reseteo de estado al cerrar y modo `useMock`.
+- `BuscarPaciente`: nuevo componente de lógica extendida en `src/components/features/BuscarPaciente/` para buscar y seleccionar pacientes por documento o nombres y apellidos, con `autoSubmit` opcional (por defecto `false`), `hideTrigger`, reseteo de estado al cerrar y modo `useMock`.
+- `DocumentCollector`: nuevo componente de lógica extendida en `src/components/features/DocumentCollector/` para consultar, adjuntar, descargar y eliminar documentos clínicos con filtrado local de alcance (`Históricos` / `Actuales`), procedimientos, formatos `image/*` y `.pdf`, `autoSubmit` opcional (por defecto `false`), `hideTrigger`, reseteo de estado al cerrar y modo `useMock`.
+- `DataTable`: props `headerVariant?: 'muted' | 'soft' | 'solid'` e `isRowSelectable?: (row: T) => boolean` para excluir filas específicas de la selección (sin indicador visual ni interacción) manteniendo su apariencia normal.
+- `Select`: prop `options` para pasar opciones estructuradas, virtualización de listas grandes y lookups O(1).
+- `Modal`: soporte de `variant` y `colorScheme` en el encabezado.
 - Capa HTTP interna (`src/api/`) con `fetcher` y `unwrapApiResponse`, y hook `useRequest` (`src/hooks/`).
 - `RadioGroup`: soporte para `value` controlado y `defaultValue`.
 - `Icons`: agregados `DownloadIcon`, `TrashIcon` y `PlusIcon`.
