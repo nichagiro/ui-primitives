@@ -5,7 +5,7 @@ import { DocumentCollector } from '../components/features/DocumentCollector'
 
 describe('DocumentCollector', () => {
   afterEach(() => {
-    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -385,16 +385,15 @@ describe('DocumentCollector', () => {
     expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to true in development and false in production', async () => {
+  it('defaults useMock to true on localhost and false on production hostnames', async () => {
     const user = userEvent.setup()
 
-    vi.stubEnv('NODE_ENV', 'development')
     const { unmount } = render(<DocumentCollector />)
     await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
     expect(screen.getByText('Modo mock')).toBeInTheDocument()
     unmount()
 
-    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubGlobal('location', new URL('https://siam.imbanaco.com.co'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
       if (url.includes('tiposdocumentoscita')) {

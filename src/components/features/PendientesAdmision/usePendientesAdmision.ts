@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRequest } from '../../../hooks'
-import { getAppOrigin, isDevelopmentEnv } from '../../../lib/env'
 import { fetchPendingAdmissions } from './api'
 import {
   DEFAULT_PENDING_ADMISSIONS_URL,
@@ -20,8 +19,8 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     closeOnSelect = true,
     selection = 'multiple',
     onSelect,
-    endpoint = `${getAppOrigin()}${DEFAULT_PENDING_ADMISSIONS_URL}`,
-    useMock = isDevelopmentEnv(),
+    endpoint = DEFAULT_PENDING_ADMISSIONS_URL,
+    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
     onFetch,
     columns = DEFAULT_PENDING_COLUMNS,
     isRowHighlighted = isOverdueAppointment,

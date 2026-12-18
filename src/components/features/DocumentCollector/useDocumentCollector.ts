@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRequest } from '../../../hooks'
-import { getAppOrigin, isDevelopmentEnv } from '../../../lib/env'
 import {
   DEFAULT_ALLOWED_FORMATS,
   DEFAULT_DELETE_URL,
@@ -39,7 +38,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     open: controlledOpen,
     onOpenChange,
     endpoints,
-    useMock = isDevelopmentEnv(),
+    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
     allowedFormats = DEFAULT_ALLOWED_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
     onDocumentsLoaded,
@@ -99,12 +98,11 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     }
   }
 
-  const origin = getAppOrigin()
-  const documentTypesUrl = endpoints?.documentTypesUrl ?? `${origin}${DEFAULT_DOCUMENT_TYPES_URL}`
-  const proceduresUrl = endpoints?.proceduresUrl ?? `${origin}${DEFAULT_PROCEDURES_URL}`
-  const documentsUrl = endpoints?.documentsUrl ?? `${origin}${DEFAULT_DOCUMENTS_URL}`
-  const uploadUrl = endpoints?.uploadUrl ?? `${origin}${DEFAULT_UPLOAD_URL}`
-  const deleteUrl = endpoints?.deleteUrl ?? `${origin}${DEFAULT_DELETE_URL}`
+  const documentTypesUrl = endpoints?.documentTypesUrl ?? DEFAULT_DOCUMENT_TYPES_URL
+  const proceduresUrl = endpoints?.proceduresUrl ?? DEFAULT_PROCEDURES_URL
+  const documentsUrl = endpoints?.documentsUrl ?? DEFAULT_DOCUMENTS_URL
+  const uploadUrl = endpoints?.uploadUrl ?? DEFAULT_UPLOAD_URL
+  const deleteUrl = endpoints?.deleteUrl ?? DEFAULT_DELETE_URL
 
   const documentTypesRequest = useRequest<TipoDocumento[], void>(
     async (_params, signal) => fetchDocumentTypes({ url: documentTypesUrl, useMock, signal }),

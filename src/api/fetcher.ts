@@ -1,7 +1,20 @@
 import { ApiRequestError, type ApiError, type ApiResponse, type FetcherOptions, type QueryParamValue } from './types'
 
+function resolveUrl(url: string): string {
+  if (
+    url.startsWith('/') &&
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    window.location.origin !== 'null'
+  ) {
+    return `${window.location.origin}${url}`
+  }
+  return url
+}
+
 function buildUrl(url: string, params?: Record<string, QueryParamValue>): string {
-  if (!params) return url
+  const targetUrl = resolveUrl(url)
+  if (!params) return targetUrl
 
   const searchParams = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
@@ -11,8 +24,8 @@ function buildUrl(url: string, params?: Record<string, QueryParamValue>): string
   }
 
   const query = searchParams.toString()
-  if (!query) return url
-  return url.includes('?') ? `${url}&${query}` : `${url}?${query}`
+  if (!query) return targetUrl
+  return targetUrl.includes('?') ? `${targetUrl}&${query}` : `${targetUrl}?${query}`
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

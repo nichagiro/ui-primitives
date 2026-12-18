@@ -7,6 +7,15 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-18
+
+### Corregido
+- Eliminada la dependencia de `process.env.NODE_ENV` y el `define` en `vite.config.ts` que provocaban `ReferenceError: process is not defined` en el build de producción de Storybook.
+
+### Cambiado
+- `fetcher` (`src/api/fetcher.ts`): resuelve automáticamente las rutas relativas (`/…`) anteponiendo `window.location.origin` sin necesidad de helper externo ni de inyectar el origin desde los hooks.
+- `BuscarPaciente`, `DocumentCollector` y `PendientesAdmision`: eliminado `src/lib/env.ts`; el default de `useMock` ahora evalúa `window.location.hostname` (`localhost`, `127.0.0.1`, `[::1]`).
+
 ## [1.9.1] - 2026-12-18
 
 ### Cambiado

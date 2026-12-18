@@ -24,7 +24,7 @@ describe('PendientesAdmision', () => {
   })
 
   afterEach(() => {
-    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -313,17 +313,16 @@ describe('PendientesAdmision', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to true in development and false in production', async () => {
+  it('defaults useMock to true on localhost and false on production hostnames', async () => {
     const user = userEvent.setup()
 
-    vi.stubEnv('NODE_ENV', 'development')
     const { unmount } = render(<PendientesAdmision patientId={10417614} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     expect(screen.getByText('Modo mock')).toBeInTheDocument()
     expect(await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).toBeInTheDocument()
     unmount()
 
-    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubGlobal('location', new URL('https://siam.imbanaco.com.co'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ success: true, data: [], error: null }), {
         status: 200,
@@ -336,7 +335,7 @@ describe('PendientesAdmision', () => {
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        `${window.location.origin}/api/v1/admissions/patients/10417614/pending`,
+        'https://siam.imbanaco.com.co/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })

@@ -135,6 +135,19 @@ describe('fetcher', () => {
     })
     expect(result).toEqual(envelope)
   })
+
+  it('prepends window.location.origin automatically for relative URLs', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([{ ok: true }]), { status: 200 }),
+    )
+
+    await fetcher('/api/v1/items', { params: { page: 1 } })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${window.location.origin}/api/v1/items?page=1`,
+      expect.objectContaining({ method: 'GET' }),
+    )
+  })
 })
 
 describe('unwrapApiResponse', () => {

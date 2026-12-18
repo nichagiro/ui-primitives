@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRequest } from '../../../hooks'
-import { getAppOrigin, isDevelopmentEnv } from '../../../lib/env'
 import { fetchPatients } from './api'
 import {
   DEFAULT_PATIENT_COLUMNS,
@@ -28,8 +27,8 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
-    endpoint = `${getAppOrigin()}${DEFAULT_PATIENTS_SEARCH_URL}`,
-    useMock = isDevelopmentEnv(),
+    endpoint = DEFAULT_PATIENTS_SEARCH_URL,
+    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
     onSearch,
     columns = DEFAULT_PATIENT_COLUMNS,
   } = props

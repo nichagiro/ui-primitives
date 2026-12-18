@@ -6,14 +6,10 @@ import { resolve } from 'path'
 
 const dirname = import.meta.dirname
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   resolve: {
     alias: { '@': resolve(dirname, 'src') },
   },
-  define:
-    command === 'build'
-      ? { 'process.env.NODE_ENV': 'process.env.NODE_ENV' }
-      : undefined,
   plugins: [
     react(),
     tailwindcss(),
@@ -39,4 +35,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}))
+})
