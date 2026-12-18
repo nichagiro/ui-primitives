@@ -34,6 +34,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     medicalRecordId,
     invoiceId,
     scope: initialScope = 'historical',
+    autoSubmit = false,
     defaultOpen = false,
     open: controlledOpen,
     onOpenChange,
@@ -61,6 +62,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     [isControlledOpen, onOpenChange],
   )
 
+  const [prevOpen, setPrevOpen] = useState(isOpen)
   const [filters, setFilters] = useState<DocumentFilters>(() => ({
     registrationNumber: normalizeFilterValue(registrationNumber),
     admissionId: normalizeFilterValue(admissionId),
@@ -76,6 +78,26 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
   const [formErrors, setFormErrors] = useState<DocumentFormErrors>({})
   const [formResetKey, setFormResetKey] = useState(0)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    setFilters({
+      registrationNumber: normalizeFilterValue(registrationNumber),
+      admissionId: normalizeFilterValue(admissionId),
+      medicalRecordId: normalizeFilterValue(medicalRecordId),
+      scope: initialScope,
+    })
+    if (!isOpen) {
+      setDocumentTypeId('')
+      setProcedureId('')
+      setDescription('')
+      setActiveTab('attach')
+      setFiles([])
+      setFormErrors({})
+      setFormResetKey((k) => k + 1)
+      setDeletingId(null)
+    }
+  }
 
   const documentTypesUrl = endpoints?.documentTypesUrl ?? DEFAULT_DOCUMENT_TYPES_URL
   const proceduresUrl = endpoints?.proceduresUrl ?? DEFAULT_PROCEDURES_URL
@@ -131,9 +153,11 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     async (docId, signal) => deleteDocument({ url: deleteUrl, documentId: docId, useMock, signal }),
   )
 
+  const wasOpenRef = useRef(false)
   const initialAutoQueriedRef = useRef(false)
   const catalogsLoadedRef = useRef(false)
   const lastLoadedMockRef = useRef<boolean | null>(null)
+  const lastInvoiceIdRef = useRef<string | number | undefined>(invoiceId)
 
   const executeLoadTypes = documentTypesRequest.execute
   const executeLoadProcedures = proceduresRequest.execute
@@ -147,8 +171,16 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
   useEffect(() => {
     if (!isOpen) {
       initialAutoQueriedRef.current = false
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+        resetDocuments()
+        resetUpload()
+        resetDelete()
+      }
       return
     }
+
+    wasOpenRef.current = true
 
     if (lastLoadedMockRef.current !== null && lastLoadedMockRef.current !== useMock) {
       catalogsLoadedRef.current = false
@@ -163,7 +195,12 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
 
     if (!catalogsLoadedRef.current) {
       catalogsLoadedRef.current = true
+      lastInvoiceIdRef.current = invoiceId
       void executeLoadTypes(undefined)
+      void executeLoadProcedures(undefined)
+    } else if (lastInvoiceIdRef.current !== invoiceId) {
+      lastInvoiceIdRef.current = invoiceId
+      resetProcedures()
       void executeLoadProcedures(undefined)
     }
 
@@ -173,13 +210,15 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
       medicalRecordId: normalizeFilterValue(medicalRecordId),
     }
 
-    if (!initialAutoQueriedRef.current && hasFilterValues(initialQueryFilters)) {
+    if (autoSubmit && !initialAutoQueriedRef.current && hasFilterValues(initialQueryFilters)) {
       initialAutoQueriedRef.current = true
       void executeQueryDocs(initialQueryFilters)
     }
   }, [
     isOpen,
     useMock,
+    invoiceId,
+    autoSubmit,
     registrationNumber,
     admissionId,
     medicalRecordId,
@@ -201,20 +240,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     setFormErrors({})
     setFormResetKey((k) => k + 1)
   }, [])
-
-  const handleNew = useCallback(() => {
-    setFilters({
-      registrationNumber: '',
-      admissionId: '',
-      medicalRecordId: '',
-      scope: 'historical',
-    })
-    setActiveTab('attach')
-    resetForm()
-    resetDocuments()
-    resetUpload()
-    resetDelete()
-  }, [resetDelete, resetDocuments, resetForm, resetUpload])
 
   const handleOpen = useCallback(() => {
     setIsOpen(true)
@@ -399,7 +424,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     updateFilterField,
     handleScopeChange,
     handleSearch,
-    handleNew,
     resetForm,
     setDocumentTypeId: (val: string) => {
       setDocumentTypeId(val)

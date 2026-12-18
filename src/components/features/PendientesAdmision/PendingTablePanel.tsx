@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { DataTable, type Column } from '../../ui/DataTable'
 import { Panel } from '../../ui/Panel'
+import { formatPendingDate } from './helpers'
 import type { PendingItem, PendingSelectionMode, PendingTableRow } from './types'
 
 type PendingTablePanelProps = {
@@ -10,7 +11,6 @@ type PendingTablePanelProps = {
   selectedKeys: string[]
   selectedKeysSet: Set<string>
   loading: boolean
-  hasActiveFilters: boolean
   isRowHighlighted: (item: PendingItem) => boolean
   onSelectionChange: (selected: (string | number)[]) => void
 }
@@ -37,7 +37,6 @@ export function PendingTablePanel({
   selectedKeys,
   selectedKeysSet,
   loading,
-  hasActiveFilters,
   isRowHighlighted,
   onSelectionChange,
 }: PendingTablePanelProps) {
@@ -47,6 +46,17 @@ export function PendingTablePanel({
         header: col.header,
         className: col.className,
         sortable: col.sortable,
+        filterValue: (row) => {
+          if (col.filterValue) return col.filterValue(row.item)
+          if (col.key) {
+            const val = row.item[col.key]
+            if (col.key === 'date') {
+              return `${String(val ?? '')} ${formatPendingDate(String(val ?? ''))}`
+            }
+            return String(val ?? '')
+          }
+          return ''
+        },
         sortValue: col.sortable
           ? (row) => `${getColumnSortBase(row.parent, col)}\u0000${row.parentKey}`
           : undefined,
@@ -93,17 +103,12 @@ export function PendingTablePanel({
         onSelectionChange={onSelectionChange}
         isRowSelectable={(row) => !row.isChild}
         density="compact"
-        searchable={false}
         scrollable
         scrollHeight={420}
         rowHeight={56}
         loading={loading}
         rowClassName={rowClassName}
-        emptyContent={
-          hasActiveFilters
-            ? 'No se encontraron pendientes con los filtros aplicados'
-            : 'No hay pendientes registrados para este paciente'
-        }
+        emptyContent="No hay pendientes registrados para este paciente"
       />
     </Panel>
   )

@@ -3,7 +3,6 @@ import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { Modal } from '../../ui/Modal'
-import { PendingFiltersPanel } from './PendingFiltersPanel'
 import { PendingTablePanel } from './PendingTablePanel'
 import type { PendientesAdmisionProps } from './types'
 import { usePendientesAdmision } from './usePendientesAdmision'
@@ -86,16 +85,6 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
           </Alert>
         )}
 
-        <PendingFiltersPanel
-          searchQuery={state.searchQuery}
-          pendingType={state.pendingType}
-          pendingTypeOptions={state.pendingTypeOptions}
-          loading={state.loading}
-          onSearchChange={state.handleSearchChange}
-          onPendingTypeChange={state.handlePendingTypeChange}
-          onReload={state.handleReload}
-        />
-
         <PendingTablePanel
           columns={state.columns}
           rows={state.tableRows}
@@ -103,7 +92,6 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
           selectedKeys={state.selectedKeys}
           selectedKeysSet={state.selectedKeysSet}
           loading={state.loading}
-          hasActiveFilters={state.hasActiveFilters}
           isRowHighlighted={state.isRowHighlighted}
           onSelectionChange={state.handleSelectionChange}
         />

@@ -4,9 +4,6 @@ import { fetchPendingAdmissions } from './api'
 import {
   DEFAULT_PENDING_ADMISSIONS_URL,
   DEFAULT_PENDING_COLUMNS,
-  PENDING_TYPE_ALL,
-  buildPendingTypeOptions,
-  filterIndexedPendingParents,
   flattenIndexedPendingParents,
   indexPendingParents,
   isOverdueAppointment,
@@ -44,17 +41,11 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
   )
 
   const [prevOpen, setPrevOpen] = useState(isOpen)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [pendingType, setPendingType] = useState(PENDING_TYPE_ALL)
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
 
   if (isOpen !== prevOpen) {
     setPrevOpen(isOpen)
-    if (isOpen) {
-      setSearchQuery('')
-      setPendingType(PENDING_TYPE_ALL)
-      setSelectedKeys([])
-    }
+    setSelectedKeys([])
   }
 
   const fetchRequest = useRequest<PendingItem[], string | number | undefined>(
@@ -88,8 +79,8 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     const sourceKey = `${String(patientId ?? '')}|${String(useMock)}|${endpoint}`
 
     if (!isOpen) {
-      wasOpenRef.current = false
-      if (lastSourceKeyRef.current !== null && lastSourceKeyRef.current !== sourceKey) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
         resetFetch()
       }
       lastSourceKeyRef.current = sourceKey
@@ -113,19 +104,9 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     [rawItems],
   )
 
-  const pendingTypeOptions = useMemo(
-    () => buildPendingTypeOptions(rawItems),
-    [rawItems],
-  )
-
-  const filteredParents = useMemo(
-    () => filterIndexedPendingParents(indexedParents, searchQuery, pendingType),
-    [indexedParents, searchQuery, pendingType],
-  )
-
   const tableRows = useMemo(
-    () => flattenIndexedPendingParents(filteredParents),
-    [filteredParents],
+    () => flattenIndexedPendingParents(indexedParents),
+    [indexedParents],
   )
 
   const selectedKeysSet = useMemo(
@@ -150,19 +131,6 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
   const handleCancel = useCallback(() => {
     handleClose()
   }, [handleClose])
-
-  const handleReload = useCallback(() => {
-    setSelectedKeys([])
-    void executeFetch(patientId)
-  }, [executeFetch, patientId])
-
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value)
-  }, [])
-
-  const handlePendingTypeChange = useCallback((value: string) => {
-    setPendingType(value || PENDING_TYPE_ALL)
-  }, [])
 
   const handleSelectionChange = useCallback((keys: (string | number)[]) => {
     setSelectedKeys(keys.map(String))
@@ -190,19 +158,12 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     fetchError: fetchRequest.error?.message ?? null,
     totalParentCount: indexedParents.length,
     tableRows,
-    searchQuery,
-    pendingType,
-    pendingTypeOptions,
     selectedKeys,
     selectedKeysSet,
     selectedItems,
-    hasActiveFilters: Boolean(searchQuery.trim() || pendingType !== PENDING_TYPE_ALL),
     handleOpen,
     handleClose,
     handleCancel,
-    handleReload,
-    handleSearchChange,
-    handlePendingTypeChange,
     handleSelectionChange,
     handleConfirm,
   }

@@ -14,6 +14,7 @@ const meta: Meta<typeof BuscarPaciente> = {
   tags: ['autodocs'],
   argTypes: {
     useMock: { control: 'boolean' },
+    autoSubmit: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
     hideTrigger: { control: 'boolean' },
     closeOnSelect: { control: 'boolean' },
@@ -62,6 +63,15 @@ export const WithInitialDocument: Story = {
     useMock: true,
     documentNumber: '1107512506',
     triggerLabel: 'Buscar documento 1107512506',
+  },
+}
+
+export const WithAutoSubmit: Story = {
+  args: {
+    useMock: true,
+    documentNumber: '1107512506',
+    autoSubmit: true,
+    triggerLabel: 'Buscar automáticamente (1107512506)',
   },
 }
 

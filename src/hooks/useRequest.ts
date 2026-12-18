@@ -96,10 +96,10 @@ export function useRequest<TData, TParams = void>(
   const reset = useCallback(() => {
     controllerRef.current?.abort()
     controllerRef.current = null
-    setData(initialData)
+    setData(initialDataRef.current)
     setLoading(false)
     setError(null)
-  }, [initialData])
+  }, [])
 
   return {
     data,

@@ -56,6 +56,7 @@ export type BuscarPacienteProps = {
 
   documentNumber?: string
   defaultSearchBy?: PatientSearchBy
+  autoSubmit?: boolean
   endpoint?: string
   useMock?: boolean
   onSearch?: (params: PatientSearchParams, signal: AbortSignal) => Promise<PatientRecord[]>

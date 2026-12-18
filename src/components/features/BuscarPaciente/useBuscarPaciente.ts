@@ -25,6 +25,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     onSelect,
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
+    autoSubmit = false,
     endpoint = DEFAULT_PATIENTS_SEARCH_URL,
     useMock = true,
     onSearch,
@@ -61,18 +62,17 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
 
   if (isOpen !== prevOpen) {
     setPrevOpen(isOpen)
-    if (isOpen) {
-      const trimmedDoc = initialDocumentNumber?.trim() ?? ''
-      if (trimmedDoc) {
-        setSearchParams({
-          searchBy: PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
-          documentNumber: trimmedDoc,
-          firstName: '',
-          lastName: '',
-        })
-      }
-      setSearchErrors({})
-      setPendingSelection(null)
+    const trimmedDoc = initialDocumentNumber?.trim() ?? ''
+    setSearchParams({
+      searchBy: trimmedDoc ? PATIENT_SEARCH_BY.DOCUMENT_NUMBER : defaultSearchBy,
+      documentNumber: trimmedDoc,
+      firstName: '',
+      lastName: '',
+    })
+    setSearchErrors({})
+    setPendingSelection(null)
+    if (!isOpen) {
+      setHasSearched(false)
     }
   }
 
@@ -99,14 +99,21 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
   const executeSearch = searchRequest.execute
   const resetSearch = searchRequest.reset
 
+  const wasOpenRef = useRef(false)
   const autoQueriedRef = useRef(false)
   const lastMockRef = useRef<boolean | null>(null)
 
   useEffect(() => {
     if (!isOpen) {
       autoQueriedRef.current = false
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+        resetSearch()
+      }
       return
     }
+
+    wasOpenRef.current = true
 
     if (lastMockRef.current !== null && lastMockRef.current !== useMock) {
       autoQueriedRef.current = false
@@ -115,7 +122,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     lastMockRef.current = useMock
 
     const trimmedDoc = initialDocumentNumber?.trim() ?? ''
-    if (!autoQueriedRef.current && trimmedDoc) {
+    if (autoSubmit && !autoQueriedRef.current && trimmedDoc) {
       autoQueriedRef.current = true
       void executeSearch({
         searchBy: PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
@@ -124,7 +131,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
         lastName: '',
       })
     }
-  }, [isOpen, useMock, initialDocumentNumber, executeSearch, resetSearch])
+  }, [isOpen, useMock, autoSubmit, initialDocumentNumber, executeSearch, resetSearch])
 
   const patients = useMemo(
     () => searchRequest.data ?? [],

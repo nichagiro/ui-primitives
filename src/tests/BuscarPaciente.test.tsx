@@ -106,9 +106,22 @@ describe('BuscarPaciente', () => {
     expect(screen.getByText('CD 1107512506')).toBeInTheDocument()
   })
 
-  it('auto-queries when initial documentNumber is provided', async () => {
+  it('prefills initial documentNumber without auto-querying until user clicks Buscar', async () => {
     const user = userEvent.setup()
     render(<BuscarPaciente documentNumber="458912" />)
+
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+
+    expect(screen.getByRole('textbox', { name: /Número de documento/i })).toHaveValue('458912')
+    expect(screen.queryByText('Javier Enrique Restrepo Vargas')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    expect(await screen.findByText('Javier Enrique Restrepo Vargas')).toBeInTheDocument()
+  })
+
+  it('auto-queries on open when autoSubmit is true and initial documentNumber is provided', async () => {
+    const user = userEvent.setup()
+    render(<BuscarPaciente documentNumber="458912" autoSubmit />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
 
@@ -144,6 +157,7 @@ describe('BuscarPaciente', () => {
     render(<BuscarPaciente documentNumber="1144098211" onSelect={onSelect} />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
     await user.click(await screen.findByText('María Fernanda Gómez Rojas'))
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
 
@@ -183,10 +197,28 @@ describe('BuscarPaciente', () => {
     expect(screen.getByRole('dialog', { name: 'Búsqueda de Pacientes' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /Número de documento/i })).toHaveValue('1144098211')
 
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
     await user.click(await screen.findByText('María Fernanda Gómez Rojas'))
     await user.click(screen.getByRole('button', { name: 'Seleccionar paciente' }))
 
     expect(onSelect).toHaveBeenCalledWith(MOCK_PATIENTS[2])
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('resets search params, results and selection when modal closes', async () => {
+    const user = userEvent.setup()
+    render(<BuscarPaciente />)
+
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+    await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '1144098211')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+
+    expect(await screen.findByText('María Fernanda Gómez Rojas')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
+
+    expect(screen.getByRole('textbox', { name: /Número de documento/i })).toHaveValue('')
+    expect(screen.queryByText('María Fernanda Gómez Rojas')).not.toBeInTheDocument()
   })
 })

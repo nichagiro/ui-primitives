@@ -1,9 +1,7 @@
-import type { SelectOption } from '../../form/Select'
 import type { Column } from '../../ui/DataTable'
 import type { PendingItem, PendingTableRow } from './types'
 
 export const DEFAULT_PENDING_ADMISSIONS_URL = '/api/v1/admissions/patients/{id}/pending'
-export const PENDING_TYPE_ALL = 'all'
 
 export function getPendingItemKey(item: PendingItem): string {
   return `${item.pendingId}-${item.sequence}-${item.registrationNumber}-${item.cupsId}-${item.code}`
@@ -25,29 +23,6 @@ export function isOverdueAppointment(item: PendingItem, referenceDate: Date = ne
   return parsed.getTime() < referenceDate.getTime()
 }
 
-function collectPendingTypes(items: PendingItem[], target: Set<string>) {
-  for (const item of items) {
-    const trimmed = item.pendingType?.trim()
-    if (trimmed) {
-      target.add(trimmed)
-    }
-    if (Array.isArray(item.children) && item.children.length > 0) {
-      collectPendingTypes(item.children, target)
-    }
-  }
-}
-
-export function buildPendingTypeOptions(items: PendingItem[]): SelectOption[] {
-  const uniqueTypes = new Set<string>()
-  collectPendingTypes(items, uniqueTypes)
-
-  const sortedTypes = Array.from(uniqueTypes).sort((a, b) => a.localeCompare(b, 'es'))
-  return [
-    { value: PENDING_TYPE_ALL, label: 'Todos' },
-    ...sortedTypes.map((type) => ({ value: type, label: type })),
-  ]
-}
-
 export type IndexedPendingParent = {
   parentKey: string
   item: PendingItem
@@ -63,53 +38,6 @@ export function indexPendingParents(items: PendingItem[]): IndexedPendingParent[
     const parentKey = count === 0 ? baseKey : `${baseKey}#${count}`
     return { parentKey, item }
   })
-}
-
-export function matchesPendingSearch(item: PendingItem, normalizedQuery: string): boolean {
-  if (!normalizedQuery) return true
-
-  const searchableValues = [
-    String(item.registrationNumber),
-    item.pendingType,
-    item.date,
-    formatPendingDate(item.date),
-    item.entityName,
-    item.code,
-    item.description,
-    item.specialistName,
-    item.origin,
-  ]
-
-  return searchableValues.some((val) => val?.toLowerCase().includes(normalizedQuery))
-}
-
-function matchesItemOrChildren(
-  item: PendingItem,
-  normalizedQuery: string,
-  pendingType: string,
-): boolean {
-  const matchesType =
-    pendingType === PENDING_TYPE_ALL ||
-    item.pendingType.trim().toLowerCase() === pendingType.trim().toLowerCase()
-
-  const matchesSelf = matchesType && matchesPendingSearch(item, normalizedQuery)
-  if (matchesSelf) return true
-
-  if (!Array.isArray(item.children) || item.children.length === 0) return false
-  return item.children.some((child) => matchesItemOrChildren(child, normalizedQuery, pendingType))
-}
-
-export function filterIndexedPendingParents(
-  indexed: IndexedPendingParent[],
-  searchQuery: string,
-  pendingType: string,
-): IndexedPendingParent[] {
-  const normalizedQuery = searchQuery.trim().toLowerCase()
-  const hasTypeFilter = pendingType !== PENDING_TYPE_ALL
-
-  if (!normalizedQuery && !hasTypeFilter) return indexed
-
-  return indexed.filter(({ item }) => matchesItemOrChildren(item, normalizedQuery, pendingType))
 }
 
 function pushChildRows(

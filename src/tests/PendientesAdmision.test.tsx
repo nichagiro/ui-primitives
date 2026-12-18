@@ -97,35 +97,22 @@ describe('PendientesAdmision', () => {
     expect(petitionRow?.className).toContain('bg-danger/10')
   })
 
-  it('filters by pending type and search query including child matches', async () => {
+  it('filters rows using built-in DataTable search', async () => {
     const user = userEvent.setup()
     render(<PendientesAdmision />)
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')
 
-    await user.click(screen.getByRole('combobox', { name: /Tipo de pendiente/i }))
-    await user.click(screen.getByRole('option', { name: 'Petición' }))
+    const searchInput = screen.getByPlaceholderText('Buscar...')
+    await user.type(searchInput, 'POLISOMNOGRAFIA')
 
     expect(screen.queryByText('ECOGRAFIA ARTICULAR DE HOMBRO')).not.toBeInTheDocument()
     expect(screen.getByText('ESTUDIO FISIOLOGICO COMPLETO DEL SUEÑO [POLISOMNOGRAFIA]')).toBeInTheDocument()
-    // Parent with a Petición child remains visible along with its child
-    expect(screen.getByText('CONSULTA DE CONTROL O DE SEGUIMIENTO POR ESPECIALISTA - PROGRAMA FALLA CARDIACA')).toBeInTheDocument()
-    expect(screen.getByLabelText('Subitem')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('combobox', { name: /Tipo de pendiente/i }))
-    await user.click(screen.getByRole('option', { name: 'Todos' }))
-
-    const searchInput = screen.getByRole('textbox', { name: /Buscar/i })
-    await user.type(searchInput, 'PSIQUIATRIA')
-
-    expect(screen.queryByText('ECOGRAFIA ARTICULAR DE HOMBRO')).not.toBeInTheDocument()
-    expect(screen.getByText('CONSULTA DE CONTROL O DE SEGUIMIENTO POR ESPECIALISTA - PROGRAMA FALLA CARDIACA')).toBeInTheDocument()
-    expect(screen.getByLabelText('Subitem')).toBeInTheDocument()
 
     await user.clear(searchInput)
     await user.type(searchInput, 'TEXTO_INEXISTENTE_XYZ')
-    expect(screen.getByText('No se encontraron pendientes con los filtros aplicados')).toBeInTheDocument()
+    expect(screen.getByText('No hay pendientes registrados para este paciente')).toBeInTheDocument()
   })
 
   it('supports multiple selection via row click, ignores child click, and returns selected parents with children intact', async () => {
@@ -296,5 +283,29 @@ describe('PendientesAdmision', () => {
 
     expect(onSelect).toHaveBeenCalledWith([MOCK_PENDING_ITEMS[1]])
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('resets previous rows and errors when modal closes', async () => {
+    const user = userEvent.setup()
+    let callCount = 0
+    const onFetch = vi.fn().mockImplementation(() => {
+      callCount += 1
+      if (callCount === 1) {
+        return Promise.reject(new Error('Fallo temporal'))
+      }
+      return new Promise(() => {})
+    })
+
+    render(<PendientesAdmision patientId={10417614} onFetch={onFetch} />)
+
+    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Fallo temporal')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

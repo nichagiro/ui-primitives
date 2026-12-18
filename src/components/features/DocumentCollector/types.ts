@@ -94,6 +94,7 @@ export type DocumentCollectorProps = {
   medicalRecordId?: string | number
   invoiceId?: string | number
   scope?: DocumentScope
+  autoSubmit?: boolean
   triggerLabel?: ReactNode
   buttonProps?: Omit<ButtonProps, 'onClick'>
   hideTrigger?: boolean

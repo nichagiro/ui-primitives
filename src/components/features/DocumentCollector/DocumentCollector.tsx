@@ -37,26 +37,15 @@ export function DocumentCollector(props: DocumentCollectorProps) {
       className="w-[min(72rem,calc(100vw-2rem))]!"
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            type="button"
-            size="sm"
-            colorScheme="danger"
-            onClick={state.handleNew}
-          >
-            Nuevo
-          </Button>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip variant="default" size="sm">
-              {state.totalCount} {state.totalCount === 1 ? 'documento' : 'documentos'}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Chip variant="default" size="sm">
+            {state.totalCount} {state.totalCount === 1 ? 'documento' : 'documentos'}
+          </Chip>
+          {state.useMock && (
+            <Chip variant="warning" size="sm">
+              Modo mock
             </Chip>
-            {state.useMock && (
-              <Chip variant="warning" size="sm">
-                Modo mock
-              </Chip>
-            )}
-          </div>
+          )}
         </div>
 
         {state.activeError && (
