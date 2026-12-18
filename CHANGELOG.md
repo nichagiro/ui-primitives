@@ -7,6 +7,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-18
+
+### Corregido
+- `BuscarPaciente`, `DocumentCollector` y `PendientesAdmision`: el valor por defecto de `useMock` ahora usa `import.meta.env.DEV` (`true` solo en desarrollo local de la librería y compilado a `false` en el paquete publicado), evitando que quede en modo mock al consumirse en aplicaciones ejecutándose en `localhost`.
+
 ## [1.9.2] - 2026-12-18
 
 ### Corregido

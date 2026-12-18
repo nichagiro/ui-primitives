@@ -38,7 +38,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     open: controlledOpen,
     onOpenChange,
     endpoints,
-    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
+    useMock = import.meta.env.DEV,
     allowedFormats = DEFAULT_ALLOWED_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
     onDocumentsLoaded,

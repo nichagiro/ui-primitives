@@ -28,7 +28,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
     endpoint = DEFAULT_PATIENTS_SEARCH_URL,
-    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
+    useMock = import.meta.env.DEV,
     onSearch,
     columns = DEFAULT_PATIENT_COLUMNS,
   } = props

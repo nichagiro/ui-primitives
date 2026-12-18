@@ -20,7 +20,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     selection = 'multiple',
     onSelect,
     endpoint = DEFAULT_PENDING_ADMISSIONS_URL,
-    useMock = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname),
+    useMock = import.meta.env.DEV,
     onFetch,
     columns = DEFAULT_PENDING_COLUMNS,
     isRowHighlighted = isOverdueAppointment,

@@ -242,7 +242,7 @@ describe('BuscarPaciente', () => {
     expect(screen.queryByText('María Fernanda Gómez Rojas')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to true on localhost and false on production hostnames', async () => {
+  it('defaults useMock to import.meta.env.DEV and allows overriding with useMock={false}', async () => {
     const user = userEvent.setup()
 
     const { unmount } = render(<BuscarPaciente />)
@@ -250,8 +250,7 @@ describe('BuscarPaciente', () => {
     expect(screen.getByText('Modo mock')).toBeInTheDocument()
     unmount()
 
-    vi.stubGlobal('location', new URL('https://siam.imbanaco.com.co'))
-    render(<BuscarPaciente />)
+    render(<BuscarPaciente useMock={false} />)
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
   })

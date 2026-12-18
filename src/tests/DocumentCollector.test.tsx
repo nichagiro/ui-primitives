@@ -385,7 +385,7 @@ describe('DocumentCollector', () => {
     expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to true on localhost and false on production hostnames', async () => {
+  it('defaults useMock to import.meta.env.DEV and calls real APIs when useMock is false', async () => {
     const user = userEvent.setup()
 
     const { unmount } = render(<DocumentCollector />)
@@ -393,7 +393,6 @@ describe('DocumentCollector', () => {
     expect(screen.getByText('Modo mock')).toBeInTheDocument()
     unmount()
 
-    vi.stubGlobal('location', new URL('https://siam.imbanaco.com.co'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
       if (url.includes('tiposdocumentoscita')) {
@@ -411,7 +410,7 @@ describe('DocumentCollector', () => {
       )
     })
 
-    render(<DocumentCollector />)
+    render(<DocumentCollector useMock={false} />)
     await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
