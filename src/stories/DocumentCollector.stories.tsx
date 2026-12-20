@@ -13,8 +13,6 @@ const meta: Meta<typeof DocumentCollector> = {
     autoSubmit: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
     hideTrigger: { control: 'boolean' },
-    triggerLabel: { control: 'text' },
-    title: { control: 'text' },
   },
 }
 
@@ -33,7 +31,6 @@ export const WithInitialFilters: Story = {
     medicalRecordId: '37579141',
     admissionId: '0',
     invoiceId: 11636477,
-    triggerLabel: 'Digitalizar Documentos (HC 37579141)',
   },
 }
 
@@ -44,14 +41,12 @@ export const WithAutoSubmit: Story = {
     admissionId: '0',
     invoiceId: 11636477,
     autoSubmit: true,
-    triggerLabel: 'Consultar automáticamente (HC 37579141)',
   },
 }
 
 export const EmptyState: Story = {
   args: {
     useMock: true,
-    triggerLabel: 'Digitalizar Documentos (Sin filtros)',
   },
 }
 
@@ -59,8 +54,8 @@ export const CustomTriggerButton: Story = {
   args: {
     useMock: true,
     medicalRecordId: '37579141',
-    triggerLabel: 'Abrir Recolector',
     buttonProps: {
+      children: 'Abrir Recolector',
       colorScheme: 'primary',
       variant: 'soft',
       size: 'sm',
@@ -73,7 +68,6 @@ export const WithSpecificAdmission: Story = {
     useMock: true,
     medicalRecordId: '37579141',
     admissionId: '458912',
-    triggerLabel: 'Digitalizar Documentos (Ingreso 458912)',
   },
 }
 

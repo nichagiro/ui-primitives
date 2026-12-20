@@ -38,8 +38,7 @@ describe('BuscarPaciente', () => {
 
     rerender(
       <BuscarPaciente
-        triggerLabel="Elegir Paciente"
-        buttonProps={{ colorScheme: 'primary', variant: 'soft', size: 'sm' }}
+        buttonProps={{ children: 'Elegir Paciente', colorScheme: 'primary', variant: 'soft', size: 'sm' }}
       />,
     )
     const customBtn = screen.getByRole('button', { name: 'Elegir Paciente' })

@@ -8,10 +8,8 @@ import { usePendientesAdmision } from './usePendientesAdmision'
 
 export function PendientesAdmision(props: PendientesAdmisionProps) {
   const {
-    triggerLabel = 'Pendientes de Admisión',
     buttonProps,
     hideTrigger = false,
-    title = 'Pendientes de Admisión',
   } = props
 
   const state = usePendientesAdmision(props)
@@ -30,7 +28,7 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
     <Modal
       open={state.isOpen}
       onClose={state.handleClose}
-      title={title}
+      title="Pendientes de Admisión"
       colorScheme="primary"
       size="full"
       className="w-[min(78rem,calc(100vw-2rem))]!"
@@ -107,7 +105,7 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
         {...restButtonProps}
         onClick={state.handleOpen}
       >
-        {buttonChildren ?? triggerLabel}
+        {buttonChildren ?? 'Pendientes de Admisión'}
       </Button>
 
       {modal}

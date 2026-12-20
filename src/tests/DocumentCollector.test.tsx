@@ -16,8 +16,7 @@ describe('DocumentCollector', () => {
 
     rerender(
       <DocumentCollector
-        triggerLabel="Mis Documentos"
-        buttonProps={{ colorScheme: 'primary', variant: 'soft', size: 'sm' }}
+        buttonProps={{ children: 'Mis Documentos', colorScheme: 'primary', variant: 'soft', size: 'sm' }}
       />,
     )
     const customBtn = screen.getByRole('button', { name: 'Mis Documentos' })

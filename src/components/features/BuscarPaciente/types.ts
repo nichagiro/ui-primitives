@@ -1,6 +1,4 @@
-import type { ReactNode } from 'react'
 import type { ButtonProps } from '../../ui/Button'
-import type { Column } from '../../ui/DataTable'
 
 export const PATIENT_SEARCH_BY = {
   DOCUMENT_NUMBER: 'documentNumber',
@@ -42,15 +40,12 @@ export type PatientSearchErrors = {
 }
 
 export type BuscarPacienteProps = {
-  triggerLabel?: ReactNode
   buttonProps?: Omit<ButtonProps, 'onClick'>
   hideTrigger?: boolean
 
-  title?: string
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  closeOnSelect?: boolean
 
   onSelect?: (patient: PatientRecord) => void
 
@@ -58,6 +53,4 @@ export type BuscarPacienteProps = {
   defaultSearchBy?: PatientSearchBy
   autoSubmit?: boolean
   useMock?: boolean
-  columns?: Column<PatientRecord>[]
-  className?: string
 }

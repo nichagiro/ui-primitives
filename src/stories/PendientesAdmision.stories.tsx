@@ -15,10 +15,7 @@ const meta: Meta<typeof PendientesAdmision> = {
     useMock: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
     hideTrigger: { control: 'boolean' },
-    closeOnSelect: { control: 'boolean' },
     selection: { control: 'select', options: ['multiple', 'single'] },
-    triggerLabel: { control: 'text' },
-    title: { control: 'text' },
   },
 }
 
@@ -64,7 +61,6 @@ export const SingleSelection: Story = {
     useMock: true,
     patientId: 10417614,
     selection: 'single',
-    triggerLabel: 'Seleccionar 1 Pendiente',
   },
 }
 
@@ -72,8 +68,8 @@ export const CustomTriggerButton: Story = {
   args: {
     useMock: true,
     patientId: 10417614,
-    triggerLabel: 'Ver Pendientes',
     buttonProps: {
+      children: 'Ver Pendientes',
       colorScheme: 'primary',
       variant: 'soft',
       size: 'sm',

@@ -5,6 +5,13 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.7] - 2026-12-20
+
+### Cambiado
+- `BuscarPaciente`: eliminadas las props `className`, `columns`, `closeOnSelect`, `triggerLabel` y `title`; las columnas (`DEFAULT_PATIENT_COLUMNS`) pasan a ser internas, el modal siempre se cierra al confirmar selección y se remueve el export `DEFAULT_PATIENT_COLUMNS`.
+- `PendientesAdmision`: eliminadas las props `closeOnSelect`, `triggerLabel` y `title`; el modal siempre se cierra al confirmar selección.
+- `DocumentCollector`: eliminadas las props `triggerLabel` y `title`.
+
 ## [1.9.6] - 2026-12-20
 
 ### Cambiado

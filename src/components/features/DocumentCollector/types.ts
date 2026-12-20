@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { ButtonProps } from '../../ui/Button'
 
 export type TipoDocumento = {
@@ -95,10 +94,8 @@ export type DocumentCollectorProps = {
   invoiceId?: string | number
   scope?: DocumentScope
   autoSubmit?: boolean
-  triggerLabel?: ReactNode
   buttonProps?: Omit<ButtonProps, 'onClick'>
   hideTrigger?: boolean
-  title?: string
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void

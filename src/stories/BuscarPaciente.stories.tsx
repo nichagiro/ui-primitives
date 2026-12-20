@@ -17,9 +17,6 @@ const meta: Meta<typeof BuscarPaciente> = {
     autoSubmit: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
     hideTrigger: { control: 'boolean' },
-    closeOnSelect: { control: 'boolean' },
-    triggerLabel: { control: 'text' },
-    title: { control: 'text' },
   },
 }
 
@@ -62,7 +59,6 @@ export const WithInitialDocument: Story = {
   args: {
     useMock: true,
     documentNumber: '1107512506',
-    triggerLabel: 'Buscar documento 1107512506',
   },
 }
 
@@ -71,15 +67,14 @@ export const WithAutoSubmit: Story = {
     useMock: true,
     documentNumber: '1107512506',
     autoSubmit: true,
-    triggerLabel: 'Buscar automáticamente (1107512506)',
   },
 }
 
 export const CustomTriggerButton: Story = {
   args: {
     useMock: true,
-    triggerLabel: 'Seleccionar Paciente',
     buttonProps: {
+      children: 'Seleccionar Paciente',
       colorScheme: 'primary',
       variant: 'soft',
       size: 'sm',

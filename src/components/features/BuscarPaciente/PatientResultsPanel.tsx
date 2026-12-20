@@ -1,10 +1,9 @@
-import { DataTable, type Column } from '../../ui/DataTable'
+import { DataTable } from '../../ui/DataTable'
 import { Panel } from '../../ui/Panel'
-import { getPatientRowKey } from './helpers'
+import { DEFAULT_PATIENT_COLUMNS, getPatientRowKey } from './helpers'
 import type { PatientRecord } from './types'
 
 type PatientResultsPanelProps = {
-  columns: Column<PatientRecord>[]
   patients: PatientRecord[]
   selectedRowKeys: (string | number)[]
   loading: boolean
@@ -13,7 +12,6 @@ type PatientResultsPanelProps = {
 }
 
 export function PatientResultsPanel({
-  columns,
   patients,
   selectedRowKeys,
   loading,
@@ -23,7 +21,7 @@ export function PatientResultsPanel({
   return (
     <Panel colorScheme="primary" variant="soft" title="Resultados">
       <DataTable
-        columns={columns}
+        columns={DEFAULT_PATIENT_COLUMNS}
         data={patients}
         keyExtractor={getPatientRowKey}
         colorScheme="primary"

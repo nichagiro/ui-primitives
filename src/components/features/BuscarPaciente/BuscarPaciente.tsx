@@ -1,4 +1,3 @@
-import { cn } from '../../../lib/cn'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
@@ -10,11 +9,8 @@ import { useBuscarPaciente } from './useBuscarPaciente'
 
 export function BuscarPaciente(props: BuscarPacienteProps) {
   const {
-    triggerLabel = 'Buscar Paciente',
     buttonProps,
     hideTrigger = false,
-    title = 'Búsqueda de Pacientes',
-    className,
   } = props
 
   const state = useBuscarPaciente(props)
@@ -30,7 +26,7 @@ export function BuscarPaciente(props: BuscarPacienteProps) {
     <Modal
       open={state.isOpen}
       onClose={state.handleClose}
-      title={title}
+      title="Búsqueda de Pacientes"
       colorScheme="primary"
       size="full"
       className="w-[min(64rem,calc(100vw-2rem))]!"
@@ -87,7 +83,6 @@ export function BuscarPaciente(props: BuscarPacienteProps) {
         />
 
         <PatientResultsPanel
-          columns={state.columns}
           patients={state.patients}
           selectedRowKeys={state.selectedRowKeys}
           loading={state.loading}
@@ -103,14 +98,14 @@ export function BuscarPaciente(props: BuscarPacienteProps) {
   }
 
   return (
-    <div className={cn('inline-block', className)}>
+    <div className="inline-block">
       <Button
         type={type}
         colorScheme={colorScheme}
         {...restButtonProps}
         onClick={state.handleOpen}
       >
-        {buttonChildren ?? triggerLabel}
+        {buttonChildren ?? 'Buscar Paciente'}
       </Button>
 
       {modal}

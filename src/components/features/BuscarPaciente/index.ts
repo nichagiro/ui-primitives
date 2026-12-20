@@ -1,6 +1,5 @@
 export { BuscarPaciente } from './BuscarPaciente'
 export {
-  DEFAULT_PATIENT_COLUMNS,
   formatPatientLabel,
   getPatientFullName,
 } from './helpers'

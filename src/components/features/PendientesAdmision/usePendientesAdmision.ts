@@ -13,7 +13,6 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     defaultOpen = false,
     open: controlledOpen,
     onOpenChange,
-    closeOnSelect = true,
     selection = 'multiple',
     onSelect,
     useMock = import.meta.env.DEV,
@@ -127,12 +126,9 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     if (selectedItems.length === 0) return
 
     onSelect?.(selectedItems)
-
-    if (closeOnSelect) {
-      setSelectedKeys([])
-      setIsOpen(false)
-    }
-  }, [closeOnSelect, onSelect, selectedItems, setIsOpen])
+    setSelectedKeys([])
+    setIsOpen(false)
+  }, [onSelect, selectedItems, setIsOpen])
 
   return {
     isOpen,

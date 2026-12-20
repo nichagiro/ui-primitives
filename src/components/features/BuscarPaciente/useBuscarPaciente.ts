@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRequest } from '../../../hooks'
 import { fetchPatients } from './api'
 import {
-  DEFAULT_PATIENT_COLUMNS,
   MIN_SEARCH_LENGTH,
   hasSearchErrors,
   validateSearchParams,
@@ -21,13 +20,11 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     defaultOpen = false,
     open: controlledOpen,
     onOpenChange,
-    closeOnSelect = true,
     onSelect,
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
     useMock = import.meta.env.DEV,
-    columns = DEFAULT_PATIENT_COLUMNS,
   } = props
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -193,18 +190,14 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     if (!pendingSelection) return
 
     onSelect?.(pendingSelection)
-
-    if (closeOnSelect) {
-      setPendingSelection(null)
-      setSearchErrors({})
-      setIsOpen(false)
-    }
-  }, [closeOnSelect, onSelect, pendingSelection, setIsOpen])
+    setPendingSelection(null)
+    setSearchErrors({})
+    setIsOpen(false)
+  }, [onSelect, pendingSelection, setIsOpen])
 
   return {
     isOpen,
     useMock,
-    columns,
     pendingSelection,
     patients,
     selectedRowKeys,

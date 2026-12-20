@@ -11,10 +11,8 @@ import { useDocumentCollector } from './useDocumentCollector'
 
 export function DocumentCollector(props: DocumentCollectorProps) {
   const {
-    triggerLabel = 'Digitalizar Documentos',
     buttonProps,
     hideTrigger = false,
-    title = 'Digitalización de Documentos',
     className,
   } = props
 
@@ -32,7 +30,7 @@ export function DocumentCollector(props: DocumentCollectorProps) {
       open={state.isOpen}
       colorScheme="primary"
       onClose={state.handleClose}
-      title={title}
+      title="Digitalización de Documentos"
       size="full"
       className="w-[min(72rem,calc(100vw-2rem))]!"
     >
@@ -114,7 +112,7 @@ export function DocumentCollector(props: DocumentCollectorProps) {
         {...restButtonProps}
         onClick={state.handleOpen}
       >
-        {buttonChildren ?? triggerLabel}
+        {buttonChildren ?? 'Digitalizar Documentos'}
       </Button>
 
       {modal}

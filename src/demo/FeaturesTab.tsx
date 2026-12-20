@@ -18,8 +18,7 @@ export function FeaturesTab() {
           buttonProps={{ size: 'sm' }}
         />
         <DocumentCollector
-          triggerLabel="Adjuntar sin filtros iniciales"
-          buttonProps={{ variant: 'soft', colorScheme: 'primary', size: 'sm' }}
+          buttonProps={{ children: 'Adjuntar sin filtros iniciales', variant: 'soft', colorScheme: 'primary', size: 'sm' }}
         />
         <BuscarPaciente
           buttonProps={{ size: 'sm' }}

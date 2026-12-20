@@ -40,7 +40,6 @@ export type { DocumentCollectorProps } from './components/features/DocumentColle
 export {
   BuscarPaciente,
   PATIENT_SEARCH_BY,
-  DEFAULT_PATIENT_COLUMNS,
   formatPatientLabel,
   getPatientFullName,
 } from './components/features/BuscarPaciente'

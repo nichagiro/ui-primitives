@@ -35,8 +35,7 @@ describe('PendientesAdmision', () => {
 
     rerender(
       <PendientesAdmision
-        triggerLabel="Ver Pendientes"
-        buttonProps={{ colorScheme: 'primary', variant: 'soft', size: 'sm' }}
+        buttonProps={{ children: 'Ver Pendientes', colorScheme: 'primary', variant: 'soft', size: 'sm' }}
       />,
     )
     const customBtn = screen.getByRole('button', { name: 'Ver Pendientes' })

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { ButtonProps } from '../../ui/Button'
 
 export type PendingItem = {
@@ -40,15 +39,12 @@ export type PendingTableRow = {
 export type PendientesAdmisionProps = {
   patientId?: string | number
 
-  triggerLabel?: ReactNode
   buttonProps?: Omit<ButtonProps, 'onClick'>
   hideTrigger?: boolean
 
-  title?: string
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  closeOnSelect?: boolean
 
   selection?: PendingSelectionMode
   onSelect?: (items: PendingItem[]) => void
