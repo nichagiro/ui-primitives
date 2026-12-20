@@ -68,15 +68,6 @@ export const SingleSelection: Story = {
   },
 }
 
-export const CustomHighlightRule: Story = {
-  args: {
-    useMock: true,
-    patientId: 10417614,
-    triggerLabel: 'Resaltar Peticiones',
-    isRowHighlighted: (item) => item.pendingType === 'Petición',
-  },
-}
-
 export const CustomTriggerButton: Story = {
   args: {
     useMock: true,

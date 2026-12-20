@@ -2,6 +2,8 @@ import { fetcher } from '../../../api'
 import { filterMockPatients } from './mocks'
 import { PATIENT_SEARCH_BY, type PatientRecord, type PatientSearchParams } from './types'
 
+const PATIENTS_SEARCH_URL = '/WebApiSiamComunesAuth/api/buscarpacienteplus'
+
 function waitMock(signal?: AbortSignal): Promise<void> {
   const delayMs = import.meta.env.MODE === 'test' ? 0 : 160
   if (delayMs === 0) {
@@ -29,12 +31,10 @@ function waitMock(signal?: AbortSignal): Promise<void> {
 }
 
 export async function fetchPatients({
-  url,
   params,
   useMock,
   signal,
 }: {
-  url: string
   params: PatientSearchParams
   useMock: boolean
   signal?: AbortSignal
@@ -51,7 +51,7 @@ export async function fetchPatients({
       params.searchBy === PATIENT_SEARCH_BY.DOCUMENT_NUMBER ? params.documentNumber.trim() : '',
   }
 
-  const patients = await fetcher<PatientRecord[]>(url, {
+  const patients = await fetcher<PatientRecord[]>(PATIENTS_SEARCH_URL, {
     method: 'GET',
     params: queryParams,
     includeEmptyQueryParams: true,

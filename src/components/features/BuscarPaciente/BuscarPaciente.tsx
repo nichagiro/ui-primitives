@@ -56,14 +56,14 @@ export function BuscarPaciente(props: BuscarPacienteProps) {
       }
     >
       <div className="space-y-4">
-        {(state.hasSearched || (state.useMock && !state.isCustomSearch)) && (
+        {(state.hasSearched || state.useMock) && (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {state.hasSearched && (
               <Chip variant="default" size="sm">
                 {state.patients.length} {state.patients.length === 1 ? 'resultado' : 'resultados'}
               </Chip>
             )}
-            {state.useMock && !state.isCustomSearch && (
+            {state.useMock && (
               <Chip variant="warning" size="sm">
                 Modo mock
               </Chip>

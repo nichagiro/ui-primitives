@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import type { ButtonProps } from '../../ui/Button'
-import type { Column } from '../../ui/DataTable'
 
 export type PendingItem = {
   id: number
@@ -54,10 +53,5 @@ export type PendientesAdmisionProps = {
   selection?: PendingSelectionMode
   onSelect?: (items: PendingItem[]) => void
 
-  endpoint?: string
   useMock?: boolean
-  onFetch?: (patientId: string | number | undefined, signal: AbortSignal) => Promise<PendingItem[]>
-  columns?: Column<PendingItem>[]
-  isRowHighlighted?: (item: PendingItem) => boolean
-  className?: string
 }

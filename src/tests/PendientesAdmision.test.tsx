@@ -67,10 +67,10 @@ describe('PendientesAdmision', () => {
     expect(within(dialog).getByRole('button', { name: 'Seleccionar todo' })).toBeInTheDocument()
   })
 
-  it('highlights overdue appointments by default and supports custom isRowHighlighted', async () => {
+  it('highlights overdue appointments internally', async () => {
     const user = userEvent.setup()
 
-    const { rerender } = render(<PendientesAdmision useMock />)
+    render(<PendientesAdmision useMock />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     const overdueRow = (await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).closest('tr')
@@ -81,22 +81,6 @@ describe('PendientesAdmision', () => {
     expect(overdueRow?.className).toContain('text-danger')
     expect(futureAppointmentRow?.className).not.toContain('bg-danger/10')
     expect(pastPetitionChildRow?.className).not.toContain('bg-danger/10')
-
-    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
-
-    rerender(
-      <PendientesAdmision
-        useMock
-        isRowHighlighted={(item) => item.pendingType === 'Petición'}
-      />,
-    )
-    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
-
-    const customOverdueRow = (await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).closest('tr')
-    const petitionRow = screen.getByText('ESTUDIO FISIOLOGICO COMPLETO DEL SUEÑO [POLISOMNOGRAFIA]').closest('tr')
-
-    expect(customOverdueRow?.className).not.toContain('bg-danger/10')
-    expect(petitionRow?.className).toContain('bg-danger/10')
   })
 
   it('filters rows using built-in DataTable search', async () => {
@@ -186,12 +170,24 @@ describe('PendientesAdmision', () => {
     expect(onSelect).toHaveBeenCalledWith([MOCK_PENDING_ITEMS[2]])
   })
 
-  it('shows Alert on onFetch errors and fetches real ApiResponse when useMock is false', async () => {
+  it('shows Alert on API errors and fetches real ApiResponse when useMock is false', async () => {
     const user = userEvent.setup()
-    const failingFetch = vi.fn().mockRejectedValue(new Error('Servicio de pendientes no disponible'))
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('Servicio de pendientes no disponible'))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: [MOCK_PENDING_ITEMS[6]],
+            error: { code: '', description: '', type: 0 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
 
     const { rerender } = render(
-      <PendientesAdmision patientId={99} onFetch={failingFetch} />,
+      <PendientesAdmision useMock={false} patientId={99} />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
@@ -202,30 +198,18 @@ describe('PendientesAdmision', () => {
 
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
 
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          success: true,
-          data: [MOCK_PENDING_ITEMS[6]],
-          error: { code: '', description: '', type: 0 },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      ),
-    )
-
     rerender(
       <PendientesAdmision
         useMock={false}
         patientId={10417614}
-        endpoint="http://coimbandev05/siamapi/api/v1/admissions/patients/{id}/pending"
       />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
 
     await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalledWith(
-        'http://coimbandev05/siamapi/api/v1/admissions/patients/10417614/pending',
+      expect(fetchSpy).toHaveBeenLastCalledWith(
+        'http://coimbandev05/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })
@@ -292,7 +276,7 @@ describe('PendientesAdmision', () => {
   it('resets previous rows and errors when modal closes', async () => {
     const user = userEvent.setup()
     let callCount = 0
-    const onFetch = vi.fn().mockImplementation(() => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
       callCount += 1
       if (callCount === 1) {
         return Promise.reject(new Error('Fallo temporal'))
@@ -300,7 +284,7 @@ describe('PendientesAdmision', () => {
       return new Promise(() => {})
     })
 
-    render(<PendientesAdmision patientId={10417614} onFetch={onFetch} />)
+    render(<PendientesAdmision useMock={false} patientId={10417614} />)
 
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     await waitFor(() => {

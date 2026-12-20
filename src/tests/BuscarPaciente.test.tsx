@@ -72,23 +72,25 @@ describe('BuscarPaciente', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('validates empty and short (< 3 chars) search fields and avoids calling onSearch', async () => {
+  it('validates empty and short (< 3 chars) search fields and avoids calling API', async () => {
     const user = userEvent.setup()
-    const onSearch = vi.fn().mockResolvedValue([])
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    )
 
-    render(<BuscarPaciente onSearch={onSearch} />)
+    render(<BuscarPaciente useMock={false} />)
 
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
 
     expect(screen.getByText('Digite el número de documento')).toBeInTheDocument()
-    expect(onSearch).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
 
     await user.type(screen.getByRole('textbox', { name: /Número de documento/i }), '12')
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
 
     expect(screen.getByText('Mínimo 3 caracteres')).toBeInTheDocument()
-    expect(onSearch).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('switches to full name search, clears document errors and lists multiple matches', async () => {
@@ -132,11 +134,13 @@ describe('BuscarPaciente', () => {
 
   it('auto-queries on open when autoSubmit is true and initial documentNumber has at least 3 chars', async () => {
     const user = userEvent.setup()
-    const onSearch = vi.fn().mockResolvedValue([])
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    )
 
-    const { unmount } = render(<BuscarPaciente documentNumber="45" autoSubmit onSearch={onSearch} />)
+    const { unmount } = render(<BuscarPaciente useMock={false} documentNumber="45" autoSubmit />)
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
-    expect(onSearch).not.toHaveBeenCalled()
+    expect(fetchSpy).not.toHaveBeenCalled()
     unmount()
 
     render(<BuscarPaciente useMock documentNumber="458912" autoSubmit />)
@@ -147,14 +151,14 @@ describe('BuscarPaciente', () => {
     expect(await screen.findByText('Javier Enrique Restrepo Vargas')).toBeInTheDocument()
   })
 
-  it('handles custom onSearch errors and shows Alert inside modal', async () => {
+  it('handles API errors and shows Alert inside modal', async () => {
     const user = userEvent.setup()
-    const onSearch = vi.fn().mockRejectedValue(new Error('Servicio de pacientes no disponible'))
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Servicio de pacientes no disponible'))
 
     render(
       <BuscarPaciente
+        useMock={false}
         defaultSearchBy={PATIENT_SEARCH_BY.FULL_NAME}
-        onSearch={onSearch}
       />,
     )
 

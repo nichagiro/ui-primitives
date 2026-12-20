@@ -40,7 +40,6 @@ export type { DocumentCollectorProps } from './components/features/DocumentColle
 export {
   BuscarPaciente,
   PATIENT_SEARCH_BY,
-  DEFAULT_PATIENTS_SEARCH_URL,
   DEFAULT_PATIENT_COLUMNS,
   formatPatientLabel,
   getPatientFullName,
@@ -54,8 +53,6 @@ export type {
 } from './components/features/BuscarPaciente'
 export {
   PendientesAdmision,
-  DEFAULT_PENDING_ADMISSIONS_URL,
-  DEFAULT_PENDING_COLUMNS,
   formatPendingDate,
   getPendingItemKey,
   isOverdueAppointment,

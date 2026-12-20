@@ -1,17 +1,15 @@
 import { useMemo, type ReactNode } from 'react'
 import { DataTable, type Column } from '../../ui/DataTable'
 import { Panel } from '../../ui/Panel'
-import { formatPendingDate } from './helpers'
+import { DEFAULT_PENDING_COLUMNS, formatPendingDate, isOverdueAppointment } from './helpers'
 import type { PendingItem, PendingSelectionMode, PendingTableRow } from './types'
 
 type PendingTablePanelProps = {
-  columns: Column<PendingItem>[]
   rows: PendingTableRow[]
   selection: PendingSelectionMode
   selectedKeys: string[]
   selectedKeysSet: Set<string>
   loading: boolean
-  isRowHighlighted: (item: PendingItem) => boolean
   onSelectionChange: (selected: (string | number)[]) => void
 }
 
@@ -31,18 +29,16 @@ function renderItemCell(item: PendingItem, col: Column<PendingItem>): ReactNode 
 }
 
 export function PendingTablePanel({
-  columns,
   rows,
   selection,
   selectedKeys,
   selectedKeysSet,
   loading,
-  isRowHighlighted,
   onSelectionChange,
 }: PendingTablePanelProps) {
   const tableColumns = useMemo<Column<PendingTableRow>[]>(
     () =>
-      columns.map((col) => ({
+      DEFAULT_PENDING_COLUMNS.map((col) => ({
         header: col.header,
         className: col.className,
         sortable: col.sortable,
@@ -71,11 +67,11 @@ export function PendingTablePanel({
           return renderItemCell(row.item, col)
         },
       })),
-    [columns],
+    [],
   )
 
   const rowClassName = (row: PendingTableRow): string => {
-    const highlighted = isRowHighlighted(row.item)
+    const highlighted = isOverdueAppointment(row.item)
     const selected = selectedKeysSet.has(row.parentKey)
 
     if (highlighted && selected) {

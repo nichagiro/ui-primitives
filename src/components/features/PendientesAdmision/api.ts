@@ -2,6 +2,8 @@ import { fetcher, unwrapApiResponse } from '../../../api'
 import { createMockPendingResponse } from './mocks'
 import type { PendingItem } from './types'
 
+const PENDING_ADMISSIONS_URL = '/api/v1/admissions/patients/{id}/pending'
+
 function waitMock(signal?: AbortSignal): Promise<void> {
   const delayMs = import.meta.env.MODE === 'test' ? 0 : 160
   if (delayMs === 0) {
@@ -40,12 +42,10 @@ export function buildPendingEndpointUrl(url: string, patientId?: string | number
 }
 
 export async function fetchPendingAdmissions({
-  url,
   patientId,
   useMock,
   signal,
 }: {
-  url: string
   patientId?: string | number
   useMock: boolean
   signal?: AbortSignal
@@ -55,7 +55,7 @@ export async function fetchPendingAdmissions({
     return unwrapApiResponse(createMockPendingResponse())
   }
 
-  const targetUrl = buildPendingEndpointUrl(url, patientId)
+  const targetUrl = buildPendingEndpointUrl(PENDING_ADMISSIONS_URL, patientId)
   const items = await fetcher<PendingItem[]>(targetUrl, {
     method: 'GET',
     signal,

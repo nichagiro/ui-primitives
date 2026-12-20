@@ -1,8 +1,6 @@
 import type { Column } from '../../ui/DataTable'
 import type { PendingItem, PendingTableRow } from './types'
 
-export const DEFAULT_PENDING_ADMISSIONS_URL = '/api/v1/admissions/patients/{id}/pending'
-
 export function getPendingItemKey(item: PendingItem): string {
   return `${item.pendingId}-${item.sequence}-${item.registrationNumber}-${item.cupsId}-${item.code}`
 }

@@ -7,8 +7,6 @@ import {
   type PatientSearchParams,
 } from './types'
 
-export const DEFAULT_PATIENTS_SEARCH_URL = '/WebApiSiamComunesAuth/api/buscarpacienteplus'
-
 export const SEARCH_BY_OPTIONS: SelectOption[] = [
   { value: PATIENT_SEARCH_BY.DOCUMENT_NUMBER, label: 'Número de documento' },
   { value: PATIENT_SEARCH_BY.FULL_NAME, label: 'Nombres y apellidos' },

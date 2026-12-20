@@ -2,11 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRequest } from '../../../hooks'
 import { fetchPendingAdmissions } from './api'
 import {
-  DEFAULT_PENDING_ADMISSIONS_URL,
-  DEFAULT_PENDING_COLUMNS,
   flattenIndexedPendingParents,
   indexPendingParents,
-  isOverdueAppointment,
 } from './helpers'
 import type { PendientesAdmisionProps, PendingItem } from './types'
 
@@ -19,11 +16,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     closeOnSelect = true,
     selection = 'multiple',
     onSelect,
-    endpoint = DEFAULT_PENDING_ADMISSIONS_URL,
     useMock = import.meta.env.DEV,
-    onFetch,
-    columns = DEFAULT_PENDING_COLUMNS,
-    isRowHighlighted = isOverdueAppointment,
   } = props
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -49,18 +42,12 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
   }
 
   const fetchRequest = useRequest<PendingItem[], string | number | undefined>(
-    async (id, signal) => {
-      if (onFetch) {
-        const result = await onFetch(id, signal)
-        return Array.isArray(result) ? result : []
-      }
-      return fetchPendingAdmissions({
-        url: endpoint,
+    async (id, signal) =>
+      fetchPendingAdmissions({
         patientId: id,
         useMock,
         signal,
-      })
-    },
+      }),
     {
       initialData: [],
       onSuccess: () => {
@@ -76,7 +63,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
   const lastSourceKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
-    const sourceKey = `${String(patientId ?? '')}|${String(useMock)}|${endpoint}`
+    const sourceKey = `${String(patientId ?? '')}|${String(useMock)}`
 
     if (!isOpen) {
       if (wasOpenRef.current) {
@@ -92,7 +79,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
       lastSourceKeyRef.current = sourceKey
       void executeFetch(patientId)
     }
-  }, [isOpen, patientId, useMock, endpoint, executeFetch, resetFetch])
+  }, [isOpen, patientId, useMock, executeFetch, resetFetch])
 
   const rawItems = useMemo(
     () => fetchRequest.data ?? [],
@@ -150,10 +137,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
   return {
     isOpen,
     useMock,
-    isCustomFetch: Boolean(onFetch),
-    columns,
     selection,
-    isRowHighlighted,
     loading: fetchRequest.loading,
     fetchError: fetchRequest.error?.message ?? null,
     totalParentCount: indexedParents.length,

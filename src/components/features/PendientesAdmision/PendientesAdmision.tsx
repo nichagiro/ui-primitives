@@ -1,4 +1,3 @@
-import { cn } from '../../../lib/cn'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
@@ -13,7 +12,6 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
     buttonProps,
     hideTrigger = false,
     title = 'Pendientes de Admisión',
-    className,
   } = props
 
   const state = usePendientesAdmision(props)
@@ -72,7 +70,7 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
               {selectedCount} {selectedCount === 1 ? 'seleccionado' : 'seleccionados'}
             </Chip>
           )}
-          {state.useMock && !state.isCustomFetch && (
+          {state.useMock && (
             <Chip variant="warning" size="sm">
               Modo mock
             </Chip>
@@ -86,13 +84,11 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
         )}
 
         <PendingTablePanel
-          columns={state.columns}
           rows={state.tableRows}
           selection={state.selection}
           selectedKeys={state.selectedKeys}
           selectedKeysSet={state.selectedKeysSet}
           loading={state.loading}
-          isRowHighlighted={state.isRowHighlighted}
           onSelectionChange={state.handleSelectionChange}
         />
       </div>
@@ -104,7 +100,7 @@ export function PendientesAdmision(props: PendientesAdmisionProps) {
   }
 
   return (
-    <div className={cn('inline-block', className)}>
+    <div className="inline-block">
       <Button
         type={type}
         colorScheme={colorScheme}

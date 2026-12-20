@@ -3,7 +3,6 @@ import { useRequest } from '../../../hooks'
 import { fetchPatients } from './api'
 import {
   DEFAULT_PATIENT_COLUMNS,
-  DEFAULT_PATIENTS_SEARCH_URL,
   MIN_SEARCH_LENGTH,
   hasSearchErrors,
   validateSearchParams,
@@ -27,9 +26,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
-    endpoint = DEFAULT_PATIENTS_SEARCH_URL,
     useMock = import.meta.env.DEV,
-    onSearch,
     columns = DEFAULT_PATIENT_COLUMNS,
   } = props
 
@@ -78,17 +75,12 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
   }
 
   const searchRequest = useRequest<PatientRecord[], PatientSearchParams>(
-    async (params, signal) => {
-      if (onSearch) {
-        return onSearch(params, signal)
-      }
-      return fetchPatients({
-        url: endpoint,
+    async (params, signal) =>
+      fetchPatients({
         params,
         useMock,
         signal,
-      })
-    },
+      }),
     {
       initialData: [],
       onSuccess: () => {
@@ -212,7 +204,6 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
   return {
     isOpen,
     useMock,
-    isCustomSearch: Boolean(onSearch),
     columns,
     pendingSelection,
     patients,
