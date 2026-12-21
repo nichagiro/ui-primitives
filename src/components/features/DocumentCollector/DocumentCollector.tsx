@@ -1,4 +1,3 @@
-import { cn } from '../../../lib/cn'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
@@ -13,7 +12,6 @@ export function DocumentCollector(props: DocumentCollectorProps) {
   const {
     buttonProps,
     hideTrigger = false,
-    className,
   } = props
 
   const state = useDocumentCollector(props)
@@ -105,7 +103,7 @@ export function DocumentCollector(props: DocumentCollectorProps) {
   }
 
   return (
-    <div className={cn('inline-block', className)}>
+    <div className="inline-block">
       <Button
         type={type}
         colorScheme={colorScheme}

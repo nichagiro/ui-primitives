@@ -11,7 +11,6 @@ export type {
   DocumentMode,
   DocumentFilters,
   NewDocumentPayload,
-  DocumentCollectorEndpoints,
   DocumentFormErrors,
   DocumentCollectorProps,
 } from './types'

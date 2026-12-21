@@ -37,7 +37,6 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     defaultOpen = false,
     open: controlledOpen,
     onOpenChange,
-    endpoints,
     useMock = import.meta.env.DEV,
     allowedFormats = DEFAULT_ALLOWED_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
@@ -98,11 +97,11 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     }
   }
 
-  const documentTypesUrl = endpoints?.documentTypesUrl ?? DEFAULT_DOCUMENT_TYPES_URL
-  const proceduresUrl = endpoints?.proceduresUrl ?? DEFAULT_PROCEDURES_URL
-  const documentsUrl = endpoints?.documentsUrl ?? DEFAULT_DOCUMENTS_URL
-  const uploadUrl = endpoints?.uploadUrl ?? DEFAULT_UPLOAD_URL
-  const deleteUrl = endpoints?.deleteUrl ?? DEFAULT_DELETE_URL
+  const documentTypesUrl = DEFAULT_DOCUMENT_TYPES_URL
+  const proceduresUrl = DEFAULT_PROCEDURES_URL
+  const documentsUrl = DEFAULT_DOCUMENTS_URL
+  const uploadUrl = DEFAULT_UPLOAD_URL
+  const deleteUrl = DEFAULT_DELETE_URL
 
   const documentTypesRequest = useRequest<TipoDocumento[], void>(
     async (_params, signal) => fetchDocumentTypes({ url: documentTypesUrl, useMock, signal }),

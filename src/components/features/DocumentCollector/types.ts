@@ -73,14 +73,6 @@ export type NewDocumentPayload = {
   file: File | null
 }
 
-export type DocumentCollectorEndpoints = {
-  documentTypesUrl?: string
-  proceduresUrl?: string
-  documentsUrl?: string
-  uploadUrl?: string
-  deleteUrl?: string
-}
-
 export type DocumentFormErrors = {
   documentTypeId?: string
   description?: string
@@ -99,7 +91,6 @@ export type DocumentCollectorProps = {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  endpoints?: DocumentCollectorEndpoints
   useMock?: boolean
   allowedFormats?: string[]
   maxFileSize?: number
@@ -107,5 +98,4 @@ export type DocumentCollectorProps = {
   onDocumentAdded?: (doc: ClinicalDocument) => void
   onDocumentDeleted?: (doc: ClinicalDocument) => void
   onDocumentDownload?: (doc: ClinicalDocument) => void
-  className?: string
 }
