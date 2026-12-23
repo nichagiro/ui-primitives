@@ -208,7 +208,7 @@ describe('PendientesAdmision', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenLastCalledWith(
-        'http://coimbandev05/api/v1/admissions/patients/10417614/pending',
+        'http://coimbandev05/siamapi/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })
@@ -296,14 +296,8 @@ describe('PendientesAdmision', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to import.meta.env.DEV and calls real API when useMock is false', async () => {
+  it('defaults useMock to false and allows enabling it with useMock={true}', async () => {
     const user = userEvent.setup()
-
-    const { unmount } = render(<PendientesAdmision patientId={10417614} />)
-    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
-    expect(screen.getByText('Modo mock')).toBeInTheDocument()
-    expect(await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).toBeInTheDocument()
-    unmount()
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ success: true, data: [], error: null }), {
@@ -312,14 +306,20 @@ describe('PendientesAdmision', () => {
       }),
     )
 
-    render(<PendientesAdmision useMock={false} patientId={10417614} />)
+    const { unmount } = render(<PendientesAdmision patientId={10417614} />)
     await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        'http://coimbandev05/api/v1/admissions/patients/10417614/pending',
+        'http://coimbandev05/siamapi/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })
+    unmount()
+
+    render(<PendientesAdmision useMock patientId={10417614} />)
+    await user.click(screen.getByRole('button', { name: 'Pendientes de Admisión' }))
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
+    expect(await screen.findByText('ECOGRAFIA ARTICULAR DE HOMBRO')).toBeInTheDocument()
   })
 })

@@ -37,7 +37,7 @@ export function useDocumentCollector(props: DocumentCollectorProps) {
     defaultOpen = false,
     open: controlledOpen,
     onOpenChange,
-    useMock = import.meta.env.DEV,
+    useMock = false,
     allowedFormats = DEFAULT_ALLOWED_FORMATS,
     maxFileSize = DEFAULT_MAX_FILE_SIZE,
     onDocumentsLoaded,

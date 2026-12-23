@@ -5,6 +5,13 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.8] - 2026-12-23
+
+### Cambiado
+- `BuscarPaciente`, `DocumentCollector` y `PendientesAdmision`: el valor por defecto de `useMock` ahora es siempre `false` (se elimina la detección por `import.meta.env.DEV`). Para habilitar el modo mock debe pasarse explícitamente `useMock={true}`.
+- `PendientesAdmision`: actualizada la ruta del endpoint a `/siamapi/api/v1/admissions/patients/{id}/pending`.
+- Demo local (`src/demo/FeaturesTab.tsx`): los componentes de features pasan `useMock` explícitamente en `true`.
+
 ## [1.9.7] - 2026-12-20
 
 ### Cambiado

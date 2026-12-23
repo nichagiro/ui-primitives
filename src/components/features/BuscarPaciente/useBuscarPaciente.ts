@@ -24,7 +24,7 @@ export function useBuscarPaciente(props: BuscarPacienteProps) {
     documentNumber: initialDocumentNumber,
     defaultSearchBy = PATIENT_SEARCH_BY.DOCUMENT_NUMBER,
     autoSubmit = false,
-    useMock = import.meta.env.DEV,
+    useMock = false,
   } = props
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen)

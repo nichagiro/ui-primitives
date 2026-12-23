@@ -15,7 +15,7 @@ export function usePendientesAdmision(props: PendientesAdmisionProps) {
     onOpenChange,
     selection = 'multiple',
     onSelect,
-    useMock = import.meta.env.DEV,
+    useMock = false,
   } = props
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen)

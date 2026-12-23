@@ -2,7 +2,7 @@ import { fetcher, unwrapApiResponse } from '../../../api'
 import { createMockPendingResponse } from './mocks'
 import type { PendingItem } from './types'
 
-const PENDING_ADMISSIONS_URL = '/api/v1/admissions/patients/{id}/pending'
+const PENDING_ADMISSIONS_URL = '/siamapi/api/v1/admissions/patients/{id}/pending'
 
 function waitMock(signal?: AbortSignal): Promise<void> {
   const delayMs = import.meta.env.MODE === 'test' ? 0 : 160

@@ -384,13 +384,8 @@ describe('DocumentCollector', () => {
     expect(screen.queryByText('Póliza SOAT vigente y reporte de accidente')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to import.meta.env.DEV and calls real APIs when useMock is false', async () => {
+  it('defaults useMock to false and allows enabling it with useMock={true}', async () => {
     const user = userEvent.setup()
-
-    const { unmount } = render(<DocumentCollector />)
-    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
-    expect(screen.getByText('Modo mock')).toBeInTheDocument()
-    unmount()
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
@@ -409,11 +404,16 @@ describe('DocumentCollector', () => {
       )
     })
 
-    render(<DocumentCollector useMock={false} />)
+    const { unmount } = render(<DocumentCollector />)
     await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalled()
     })
+    unmount()
+
+    render(<DocumentCollector useMock />)
+    await user.click(screen.getByRole('button', { name: 'Digitalizar Documentos' }))
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
   })
 })

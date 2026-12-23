@@ -13,18 +13,22 @@ export function FeaturesTab() {
 
       <div className="flex flex-wrap items-center gap-4">
         <DocumentCollector
+          useMock
           medicalRecordId="37579141"
           admissionId="0"
           buttonProps={{ size: 'sm' }}
         />
         <DocumentCollector
+          useMock
           buttonProps={{ children: 'Adjuntar sin filtros iniciales', variant: 'soft', colorScheme: 'primary', size: 'sm' }}
         />
         <BuscarPaciente
+          useMock
           buttonProps={{ size: 'sm' }}
           onSelect={setSelectedPatient}
         />
         <PendientesAdmision
+          useMock
           patientId={10417614}
           buttonProps={{ size: 'sm' }}
           onSelect={setSelectedPendings}

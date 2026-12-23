@@ -245,17 +245,17 @@ describe('BuscarPaciente', () => {
     expect(screen.queryByText('María Fernanda Gómez Rojas')).not.toBeInTheDocument()
   })
 
-  it('defaults useMock to import.meta.env.DEV and allows overriding with useMock={false}', async () => {
+  it('defaults useMock to false and allows enabling it with useMock={true}', async () => {
     const user = userEvent.setup()
 
     const { unmount } = render(<BuscarPaciente />)
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
-    expect(screen.getByText('Modo mock')).toBeInTheDocument()
+    expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     unmount()
 
-    render(<BuscarPaciente useMock={false} />)
+    render(<BuscarPaciente useMock />)
     await user.click(screen.getByRole('button', { name: 'Buscar Paciente' }))
-    expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
+    expect(screen.getByText('Modo mock')).toBeInTheDocument()
   })
 
   it('calls real buscarpacienteplus API with all three query params when useMock is false', async () => {
