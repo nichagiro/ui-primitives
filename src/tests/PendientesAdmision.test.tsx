@@ -208,7 +208,7 @@ describe('PendientesAdmision', () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenLastCalledWith(
-        'http://coimbandev05/siamapi/api/v1/admissions/patients/10417614/pending',
+        '/siamapi/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })
@@ -311,7 +311,7 @@ describe('PendientesAdmision', () => {
     expect(screen.queryByText('Modo mock')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
-        'http://coimbandev05/siamapi/api/v1/admissions/patients/10417614/pending',
+        '/siamapi/api/v1/admissions/patients/10417614/pending',
         expect.objectContaining({ method: 'GET' }),
       )
     })

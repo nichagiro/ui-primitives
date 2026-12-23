@@ -5,6 +5,11 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.9] - 2026-12-23
+
+### Cambiado
+- `fetcher` (`src/api/fetcher.ts`): en desarrollo local (`localhost`, `127.0.0.1`, `[::1]`) ahora conserva solo el path relativo (ej. `/WebApiSiamComunesAuth/...`) sin anteponer `http://coimbandev05`; en producción mantiene `window.location.origin`.
+
 ## [1.9.8] - 2026-12-23
 
 ### Cambiado

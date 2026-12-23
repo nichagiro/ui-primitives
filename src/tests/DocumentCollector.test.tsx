@@ -236,7 +236,7 @@ describe('DocumentCollector', () => {
 
       if (url.includes('/digitalization/procedures')) {
         expect(init?.method).toBe('GET')
-        expect(url).toBe('http://coimbandev05/api/v1/digitalization/procedures?InvoiceId=11636477')
+        expect(url).toBe('/api/v1/digitalization/procedures?InvoiceId=11636477')
         return new Response(
           JSON.stringify({
             success: true,

@@ -137,14 +137,14 @@ describe('fetcher', () => {
     expect(result).toEqual(envelope)
   })
 
-  it('prepends http://coimbandev05 on localhost and window.location.origin in production for relative URLs', async () => {
+  it('keeps relative path on localhost and prepends window.location.origin in production', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
       new Response(JSON.stringify([{ ok: true }]), { status: 200 }),
     )
 
     await fetcher('/api/v1/items', { params: { page: 1 } })
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://coimbandev05/api/v1/items?page=1',
+      '/api/v1/items?page=1',
       expect.objectContaining({ method: 'GET' }),
     )
 
